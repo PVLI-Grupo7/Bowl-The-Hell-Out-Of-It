@@ -28,10 +28,12 @@ export default class EscenaDiego extends Phaser.Scene {
         textScore.setOrigin(0, 0);
         textScore.setScrollFactor(0,0);
 
+        this.add.image(0, 315, "suelo_pista").setOrigin(0,0).setDepth(-1);
+
         this.box = {};
-        this.box.wallUp = new Wall(this, this.scale.width/2, 300, "Wall_Prototype", this.scale.width, 30);
-        this.box.wallDown = new Wall(this, this.scale.width/2, 580, "Wall_Prototype", this.scale.width, 30);
-        this.box.wallLeft = new Wall(this, 20, 440, "Wall_Prototype", 30, this.scale.height/2);
+        this.box.wallUp = new Wall(this, this.scale.width/2, 300, "pared_arriba", this.scale.width, 30);
+        this.box.wallDown = new Wall(this, this.scale.width/2, 580, "pared_abajo", this.scale.width, 30);
+        this.box.wallLeft = new Wall(this, 10, 440, "pared_izq", 30, this.scale.height/2);
 
         this.levels = Levels;
         this.levelData = this.levels[this.registry.get("level")];
@@ -126,13 +128,13 @@ export default class EscenaDiego extends Phaser.Scene {
 
         this.ballColliders = [];
         this.ballColliders.push(
-            this.physics.add.collider(this.ball, this.box.wallUp),
-            this.physics.add.collider(this.ball, this.box.wallDown),
-            this.physics.add.collider(this.ball, this.box.wallLeft),
+            this.physics.add.collider(this.ball, this.box.wallUp ,() => this.soundBall()),
+            this.physics.add.collider(this.ball, this.box.wallDown, () => this.soundBall()),
+            this.physics.add.collider(this.ball, this.box.wallLeft, () => this.soundBall()),
         );
         
         for(let i = 0; i < this.obstacles.length; i++){
-            this.ballColliders.push(this.physics.add.collider(this.ball, this.obstacles[i]));
+            this.ballColliders.push(this.physics.add.collider(this.ball, this.obstacles[i], () => this.soundBall() ));
         }
 
         for(let c = 0; c < this.pManager.pins.length; c++){
@@ -144,7 +146,6 @@ export default class EscenaDiego extends Phaser.Scene {
                     }
                 })
             )
-
         }
     }
     //Metodos extra para la demo
@@ -202,5 +203,9 @@ export default class EscenaDiego extends Phaser.Scene {
 
         })
                 
+    }
+
+    soundBall(){
+        this.sound.play("colision_bola");
     }
 }

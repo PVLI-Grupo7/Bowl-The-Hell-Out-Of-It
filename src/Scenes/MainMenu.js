@@ -69,6 +69,14 @@ export default class MainMenu extends Phaser.Scene {
             this.scene.launch("menuPausa", {previousScene: this.scene});
             this.scene.pause();
         });
+        
+        let musica = this.sound.get("Musica");
+        if(!musica){
+            musica = this.sound.add("Musica", { loop: true, volume: 0.02 });
+            if(!musica.isPlaying){
+                musica.play();
+            }
+        }
 
 
         /*

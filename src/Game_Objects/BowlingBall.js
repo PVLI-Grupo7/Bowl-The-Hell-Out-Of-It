@@ -73,8 +73,13 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         //Inputs
         scene.input.on("pointerdown", this.onClick, this);
         // Flechas
-        this.arrow = scene.add.rectangle(this.x, this.y, 100, 10, 0xffffff).setOrigin(0,0.5);
-        this.powerBar = scene.add.rectangle(this.x - 50, this.y + 50, 10, 100, 0xff0000).setOrigin(0.5, 1).setVisible(false); 
+        this.arrow = scene.add.image(this.x + 18, this.y, "direction_arrow").setOrigin(0, 0.5).setFlipX(true).setDisplaySize(90,35);
+        this.powerFull = scene.add.image(this.x - 50, this.y  + 60 , "full_powerBar").setDisplaySize(12,150).setOrigin(0.5, 1).setVisible(false);
+        this.powerEmpty = scene.add.image(this.x - 50, this.y  + 60 , "empty_powerBar").setDisplaySize(12,150).setOrigin(0.5, 1).setVisible(false);
+
+        //SONIDO
+        // Bola rodando
+        this.rollingSound = this.scene.sound.add("bola_rodando", {loop: true});
 
     }
 
@@ -105,6 +110,19 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         const drag = Math.exp(-this.friction * delta / 1000);
         this.body.setVelocity(vx* drag, vy* drag);
 
+        // Controlamos el sonido de rodadura
+        const speed = this.body.velocity.length();
+
+        if (this.hasAlreadyBeenTrown && speed > 8) {
+            if (!this.rollingSound.isPlaying) {
+                this.rollingSound.play();
+            }
+        } else {
+            if (this.rollingSound.isPlaying) {
+                this.rollingSound.stop();
+            }
+        }
+        
         //Frenamos la bola si esta cerca de pararse para que no se mueva demasiado tiempo
         if (this.body.velocity.length()  < 8){
             this.body.setVelocity(0,0);
@@ -121,7 +139,10 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
             //La barra y la fuerza van segun el tiempo desde que empezo la carga
             const currentTime = time - this.powerStartTime;
             this.power = (1 - Math.cos(currentTime * this.powerOSpeed)) / 2;
-            this.powerBar.setSize(10, this.power * 100);
+            
+            //Se destapa la imagen segun el power
+            const cutH = this.powerFull.height * this.power;
+            this.powerFull.setCrop(0, this.powerFull.height - cutH, this.powerFull.width, cutH);
         }
     }
 
@@ -130,15 +151,20 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         if(this.stage == 0){
             //Paramos la flecha y mostramos la de la fuerza
             this.powerStartTime = this.scene.time.now;
-            this.powerBar.setVisible(true)
+            
+            this.powerFull.setCrop(0, this.powerFull.height, this.powerFull.width, 0);
+            this.powerEmpty.setVisible(true);
+            this.powerFull.setVisible(true);
 
             this.stage++;
         }else if(this.stage == 1){
+            this.scene.sound.play("Lanzamiento_bola");
             //Al lanzar pierde una "vida"
             this.lives--;
             // Cuando se lanza la bola, no queremos ver mas las flechas
             this.arrow.setVisible(false);
-            this.powerBar.setVisible(false);
+            this.powerEmpty.setVisible(false);
+            this.powerFull.setVisible(false);
             //Calculamos la velocidad 
             const vx = Math.cos(this.arrow.rotation) *  this.power * this.maxSpeed;      
             const vy = Math.sin(this.arrow.rotation) * this.power * this.maxSpeed;
@@ -155,7 +181,8 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
 
         this.body.reset(this.startX,this.startY);
         this.arrow.setVisible(true);
-        this.powerBar.setVisible(false);
+        this.powerEmpty.setVisible(false);
+        this.powerFull.setVisible(false);
         this.stage = 0;
         this.hasAlreadyBeenTrown = false;
     }
@@ -167,8 +194,11 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         this.sceneRef.input.keyboard.off("keydown-R", this.reset, this);
         }
 
+        this.rollingSound.stop();
+        this.rollingSound.destroy();
         this.arrow.destroy();
-        this.powerBar.destroy();
+        this.powerEmpty.destroy();
+        this.powerFull.destroy();
 
         super.destroy(fromScene);
     }
