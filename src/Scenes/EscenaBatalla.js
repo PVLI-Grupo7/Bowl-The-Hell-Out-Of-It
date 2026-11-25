@@ -28,7 +28,7 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.player = this.registry.get("player");
         this.player.x = 100;
         this.player.y = 100;
-        this.player.setFlipX(true);
+        this.player.setScale(3);
 
         const textScore = this.add.text(300, 100, "Puntos: " + this.player.score, { font: "34px Arial", fill: "#dbd3d3" });
         textScore.setOrigin(0, 0);
@@ -89,6 +89,7 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.teclaEscape.on("down", () => {
             if (this.scene.isActive("menuPausa")) return;
             this.scene.launch("menuPausa", {previousScene: this.scene.key});
+            this.scene.bringToTop("menuPausa");
             this.scene.pause();
         });
 

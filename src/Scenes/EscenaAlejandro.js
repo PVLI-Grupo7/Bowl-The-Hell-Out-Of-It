@@ -82,7 +82,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.player = this.registry.get("player");
         this.player.x = 60;
         this.player.y = 300;
-        this.player.setFlipX(true);
+        this.player.setScale(3);
 
 
         //Cajas de colisiones que encasan la tienda
@@ -161,6 +161,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
             if (this.scene.isActive("menuPausa")) return;   //sólo se puede abrir si está cerrada
             //lanzo la escena y mando el key de esta para que el init del menu de pausa lo pille
             this.scene.launch("menuPausa", {previousScene: this.scene.key});
+            this.scene.bringToTop("menuPausa");
             this.scene.pause();
         })
 

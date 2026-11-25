@@ -25,11 +25,12 @@ export default class tiendaAzufre extends Phaser.Scene {
         const inventario = this.registry.get("inventario");
 
         //texto con el dinero 
-        this.Dinero = this.add.text(this.scale.width/3 + 35, this.scale.height/4 - 10, "Pines de azufre: " + inventario.checkSulfur(),{font: "bold 30px Arial", color: "#4646c0"});
+        this.Dinero = this.add.text(this.scale.width/2, this.scale.height/4 - 10, "Pines de azufre: " + inventario.checkSulfur(),{font: "bold 30px Arial", color: "#4646c0"});
+        this.Dinero.setOrigin(0.5,0.5);
         this.Dinero.setDepth(5);
 
         //imagen preview del personaje, se inicializa por default en el personaje inicial
-        this.preview = this.add.sprite(this.scale.width/5 + 10, this.scale.height/3, "petra");
+        this.preview = this.add.sprite(this.scale.width/6, this.scale.height/3, "petra");
         this.preview.play("petra_idle");
         this.preview.setScale(3);
         this.preview.setDepth(10);
@@ -38,7 +39,8 @@ export default class tiendaAzufre extends Phaser.Scene {
         this.portrait.setDepth(10);
 
         //texto con la información del personaje
-        this.textoInfo = this.add.text(this.scale.width/10 - 20, this.scale.height/2, "", {font: "20px Arial", color: "#ffffff"});
+        this.textoInfo = this.add.text(this.scale.width/10 - 60, this.scale.height/2, "PETRA\n\nx1 reroll gratis\npor tienda\n\nBola base: normal"
+            , {font: "20px Arial", color: "#ffffff"});
         this.textoInfo.setDepth(5);
 
         this.ancho = this.scale.width - this.scale.width/10;
@@ -67,30 +69,31 @@ export default class tiendaAzufre extends Phaser.Scene {
         this.contenedor.removeAll(true);    //se limpia y se pone
 
         const fondo = this.add.rectangle(this.scale.width/2, this.scale.height/2, this.scale.width, this.scale.height, 0xbe6a2e);
-        const person = this.add.text(this.scale.width/7, this.scale.height/10, "TIENDA DE PERSONAJES", {font: "48px Arial", color: "#ffffff"});
+        const tienda = this.add.text(this.scale.width/2, this.scale.height/10, "TIENDA DE PERSONAJES", {font: "48px Arial", color: "#ffffff"});
+        tienda.setOrigin(0.5,0.5);
         this.contenedor.add(fondo);
-        this.contenedor.add(person);
+        this.contenedor.add(tienda);
 
-        const rectInfo = this.add.rectangle(this.scale.width/10 - 30, this.scale.height/2 - 20, 230, 250, 0x3e281a);
+        const rectInfo = this.add.rectangle(this.scale.width/10 - 70, this.scale.height/2 - 20, 230, 250, 0x3e281a);
         rectInfo.setOrigin(0,0);
         this.contenedor.add(rectInfo);
 
-        const petra = this.add.sprite(this.scale.width/2 - 30, this.scale.height/2 - 50, "petra");
+        const petra = this.add.sprite(this.scale.width/2 - 70, this.scale.height/2 - 50, "petra");
         petra.setScale(3);
         petra.play("petra_idle");
         this.contenedor.add(petra);
 
-        const goliath = this.add.sprite(this.scale.width/2 + 100, this.scale.height/2 - 50, "goliath");
+        const goliath = this.add.sprite(this.scale.width/2 + 70, this.scale.height/2 - 50, "goliath");
         goliath.setScale(3);
         goliath.play("goliath_idle");
         this.contenedor.add(goliath);
         
-        const mammon = this.add.sprite(this.scale.width/2 - 30, this.scale.height/2 + 100, "mammon");
+        const mammon = this.add.sprite(this.scale.width/2 - 70, this.scale.height/2 + 100, "mammon");
         mammon.setScale(3);
         mammon.play("mammon_idle");
         this.contenedor.add(mammon);
         
-        const azazel = this.add.sprite(this.scale.width/2 + 100, this.scale.height/2 + 100, "azazel");
+        const azazel = this.add.sprite(this.scale.width/2 + 70, this.scale.height/2 + 100, "azazel");
         azazel.setScale(3);
         azazel.play("azazel_idle");
         this.contenedor.add(azazel);
@@ -115,10 +118,12 @@ export default class tiendaAzufre extends Phaser.Scene {
             p.imagen.setInteractive({ useHandCursor: true });
             //se muestra el personaje en preview
             p.imagen.on("pointerover", () => {
-                this.preview.setTexture(p.textura);
-                this.preview.play(p.animacion);
-                this.textoInfo.setText(p.texto);
-                this.portrait.setTexture(p.portrait);
+                if (!(this.portrait.texture.key == p.portrait)){
+                    this.preview.setTexture(p.textura);
+                    this.preview.play(p.animacion);
+                    this.textoInfo.setText(p.texto);
+                    this.muestraPortrait(p.portrait);
+                }
             });
 
             p.imagen.on("pointerdown", () => {
@@ -173,5 +178,24 @@ export default class tiendaAzufre extends Phaser.Scene {
                 return true;
         }
         return false;
+    }
+
+    muestraPortrait(img){
+        //esto para la animación del objeto, incluso si está en medio de una
+        this.tweens.killTweensOf(this.portrait);
+
+        const destinoX = this.scale.width - 125;
+        const destinoY = this.scale.height/2 + 50;
+        this.portrait.setAlpha(0);
+        this.portrait.setTexture(img);
+        this.portrait.setPosition(destinoX + 150, destinoY);
+
+        this.tweens.add({
+            targets: this.portrait,
+            x: destinoX,
+            alpha: 1,
+            duration: 300,
+            ease: "Power2"
+        });
     }
 }

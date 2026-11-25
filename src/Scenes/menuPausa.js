@@ -13,6 +13,7 @@ export default class menuPausa extends Phaser.Scene {
         this.alto = this.scale.height - this.scale.height/5
         this.contenedor = this.add.container(0, 0);
         this.mostrarMenuPausa();
+        this.contenedor.setDepth(100);
     }
 
     //el primer menu que se muestra al entrar al menu de pausa
