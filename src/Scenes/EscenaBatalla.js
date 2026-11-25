@@ -22,7 +22,7 @@ export default class EscenaBatalla extends Phaser.Scene {
 
         //instanciamos a petra arriba a la izquierda
         if (!this.registry.has("player")){
-            this.registry.set("player", new Player(this, 100, 100, "ProtaIdle", this.inventario, 
+            this.registry.set("player", new Player(this, 100, 100, "petra", this.inventario, 
             (nuevaPuntuacion) => {textScore.setText("Puntos: " + nuevaPuntuacion)}))
         }
         this.player = this.registry.get("player");

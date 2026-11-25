@@ -29,10 +29,6 @@ export default class BootScene extends Phaser.Scene {
         this.load.image("Bola3","src/Game_Art/bolaCutre2.jpg");
         this.load.image("redArrow","src/Game_Art/flechaRoja.png");
         this.load.image("Restock","src/Game_Art/Restock.jpg");
-        this.load.spritesheet("ProtaIdle", "src/Game_Art/protag_temporaryIdle.png",{
-            frameWidth: 87,
-            frameHeight: 105
-        })
         this.load.image("enemigo", "src/Game_Art/enemigo.png");
         this.load.image("escena", "src/Game_Art/escena.png");
         this.load.image("bolo","src/Game_Art/pin.png")
@@ -41,10 +37,28 @@ export default class BootScene extends Phaser.Scene {
         this.load.image("pared_arriba", "src/Game_Art/Pared_arriba.png");
         this.load.image("pared_izq", "src/Game_Art/Pared_izquierda.png");
 
+
+        this.load.spritesheet("petra", "src/Game_Art/petra.png",{
+            frameWidth: 32,
+            frameHeight: 33
+        })
+        this.load.spritesheet("goliath", "src/Game_Art/goliath.png",{
+            frameWidth: 32,
+            frameHeight: 33
+        })
+        this.load.spritesheet("azazel", "src/Game_Art/azazel.png",{
+            frameWidth: 32,
+            frameHeight: 32
+        })
+        this.load.spritesheet("mammon", "src/Game_Art/mammon.png",{
+            frameWidth: 32,
+            frameHeight: 32
+        })
         
-        this.load.image("chelan","src/Game_Art/chelan.png");
-        this.load.image("kcalb","src/Game_Art/kcalb.png");
-        this.load.image("froze","src/Game_Art/froze.png");
+        this.load.image("petraGrande", "src/Game_Art/petra_portrait.png");
+        this.load.image("mammonGrande", "src/Game_Art/mammon_portrait.png");
+        this.load.image("goliathGrande", "src/Game_Art/goliath_portrait.png");
+        this.load.image("azazelGrande", "src/Game_Art/azazel_portrait.png");
 
             
         this.load.image("empty_powerBar","src/Game_Art/Barra_marco.png");
@@ -66,9 +80,27 @@ export default class BootScene extends Phaser.Scene {
 
     createAnims() {
         this.anims.create({
-            key: "player_idle",
-            frames: this.anims.generateFrameNumbers("ProtaIdle", { start: 0, end: 5 }),
-            frameRate: 7,
+            key: "petra_idle",
+            frames: this.anims.generateFrameNumbers("petra", { start: 0, end: 2 }),
+            frameRate: 3,
+            repeat: -1
+        });
+        this.anims.create({
+            key: "azazel_idle",
+            frames: this.anims.generateFrameNumbers("azazel", { start: 0, end: 2 }),
+            frameRate: 3,
+            repeat: -1
+        });
+        this.anims.create({
+            key: "mammon_idle",
+            frames: this.anims.generateFrameNumbers("mammon", { start: 0, end: 2 }),
+            frameRate: 3,
+            repeat: -1
+        });
+        this.anims.create({
+            key: "goliath_idle",
+            frames: this.anims.generateFrameNumbers("goliath", { start: 0, end: 2 }),
+            frameRate: 3,
             repeat: -1
         });
     }

@@ -20,7 +20,7 @@ export default class EscenaDiego extends Phaser.Scene {
             this.game.registry.set("inventario", new Inventario());
         }
         this.inventario = this.game.registry.get("inventario");
-        this.player = new Player(this, 300, 200, "ProtaIdle", this.inventario, 
+        this.player = new Player(this, 300, 200, "petra", this.inventario, 
             (nuevaPuntuacion) => {textScore.setText("Puntos: " + nuevaPuntuacion);});
         this.player.setFlipX(true);
 
