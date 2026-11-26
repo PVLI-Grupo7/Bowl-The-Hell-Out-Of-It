@@ -37,17 +37,18 @@ export default class Player extends Phaser.GameObjects.Sprite {
 
     actualizarPuntuación(){
         if (this.strike){
-            this.score += this.acumulador * 2;
+            this.acumulador = this.acumulador * 2;
+            this.score += this.acumulador;
             this.strike = false;
         }
-        else 
+        else {
             this.score += this.acumulador;
+        }
+        
+        this.actualizarTexto(this.score, this.acumulador);   //texto el cual SÓLO se actualiza en escena si se llama esta función
+
         this.acumulador = 0;
         this.pinesTirados = 0;
         this.primerDisparo = true;
-
-        console.log("set terminado");
-
-        this.actualizarTexto(this.score);   //texto el cual SÓLO se actualiza en escena si se llama esta función
     }
 }

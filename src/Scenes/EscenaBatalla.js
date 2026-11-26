@@ -23,16 +23,20 @@ export default class EscenaBatalla extends Phaser.Scene {
         //instanciamos a petra arriba a la izquierda
         if (!this.registry.has("player")){
             this.registry.set("player", new Player(this, 100, 100, "petra", this.inventario, 
-            (nuevaPuntuacion) => {textScore.setText("Puntos: " + nuevaPuntuacion)}))
+            (score, acumulador=0) => {
+                this.actualizarPuntuacion(score, acumulador)
+                }
+            ))
         }
         this.player = this.registry.get("player");
         this.player.x = 100;
         this.player.y = 100;
         this.player.setScale(3);
 
-        const textScore = this.add.text(300, 100, "Puntos: " + this.player.score, { font: "34px Arial", fill: "#dbd3d3" });
-        textScore.setOrigin(0, 0);
-        textScore.setScrollFactor(0,0);
+        //texto con la puntuación
+        this.textScore = this.add.text(200, 70, "Puntos: " + this.player.score, { font: "34px Arial", fill: "#dbd3d3" });
+        this.textScore.setOrigin(0, 0);
+        this.textScore.setScrollFactor(0,0);
         
         //Variable encargada de controlar cuando resetear los pines
         this.trows = 0;
@@ -221,10 +225,24 @@ export default class EscenaBatalla extends Phaser.Scene {
                 this.trows++;
                 this.pManager.resetPins();
             }
+        })       
+    }
 
-            console.log(this.trows);
+    actualizarPuntuacion(score, acumulador){ 
+        this.textScore.setText("Puntos: " + score)
 
-        })
-                
+        const destX = 380;
+        const destY = 30;
+        const puntosGanados = this.add.text(destX, destY + 40, "+" + acumulador, { font: "34px Arial", fill: "#dbd3d3" });
+        puntosGanados.setOrigin(0, 0);
+        puntosGanados.setScrollFactor(0,0);
+
+        this.tweens.add({
+            targets: puntosGanados,
+            y: destY,
+            alpha: 0,
+            duration: 1400,
+            ease: "Power2"
+        });
     }
 }

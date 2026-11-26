@@ -77,7 +77,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
         if (!this.registry.has("player")){
             this.registry.set("player", new Player(this, 60, 300, "petra", this.inventario, 
-            (nuevaPuntuacion) => {this.textoInnecesario.setText("Puntos: " + nuevaPuntuacion)}))
+            (nuevaPuntuacion, inutil) => {this.textoInnecesario.setText("Puntos: " + nuevaPuntuacion)}))
         }
         this.player = this.registry.get("player");
         this.player.x = 60;
