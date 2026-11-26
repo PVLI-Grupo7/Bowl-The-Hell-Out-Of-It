@@ -70,6 +70,7 @@ export default class BootScene extends Phaser.Scene {
         this.load.audio("Musica", "src/Game_Art/Audio/Musica.wav");
         this.load.audio("colision_bola", "src/Game_Art/Audio/Colision_Bola.mp3");
         this.load.audio("bola_rodando", "src/Game_Art/Audio/Bola_Rodando.wav");
+        this.load.audio("pin_cayendo", "src/Game_Art/Audio/Colision_Pin.mp3");
     }
 
     create() {

@@ -49,6 +49,7 @@ export default class Pin extends Phaser.GameObjects.Image{
     knockDown(){
         if(this.isDown) return;
         this.isDown = true;
+        this.scene.sound.play("pin_cayendo");
         this.fallingAnimation();
 
         
