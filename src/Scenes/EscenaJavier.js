@@ -1,4 +1,4 @@
-import Enemigo from '../Game_Objects/Enemigo.js';
+/*import Enemigo from '../Game_Objects/Enemigo.js';
 
 export default class EscenaJavier extends Phaser.Scene{
 constructor() {
@@ -58,4 +58,4 @@ constructor() {
             }
         }
     }
-}
+}*/
