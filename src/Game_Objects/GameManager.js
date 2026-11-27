@@ -1,0 +1,57 @@
+export default class GameManager{
+    constructor(){
+        this.pj = "petra";
+        this.pjUnlocked = ["petra"];
+        this.level = 0;
+
+        this.pasivas = {
+            petra : {rerollGratis : 1},
+            goliath : {reduccionPiedras : 0.5, extraBolasPesadas : 0.33, extraPinMisil : 0.33},
+            mammon : {monedasIniciales : 3, probRebaja : 0.5, extraPinDiamante : 0.3},
+            azazel : { primeraBolaInmuneMagma : 1, extraBolasAura : 0.33}
+        };
+
+        this.loadGame();
+    }
+
+    //Si id esta en el array o no
+    isUnlocked(id){
+        return this.pjUnlocked.includes(id);
+    }
+
+    //Si id no esta en el array lo incluyo
+    unlockPj(id){
+        if(!this.isUnlocked(id)){
+            this.pjUnlocked.push(id);
+            this.saveGame();
+        }
+    }
+
+    //Para cambiar de personaje
+    selectPj(id){
+        if(this.isUnlocked(id))
+            this.pj = id;
+    }
+
+    //Si el pj tiene esa pasiva, devuelve el numero, sino 0
+    getPasiva(nombre){
+        if(this.pasivas[this.pj][nombre] !== undefined) return this.pasivas[this.pj][nombre];
+        return 0;
+    }
+
+    saveGame(){
+        localStorage.setItem("desbloqueados", JSON.stringify(this.pjUnlocked));
+    }
+
+    loadGame(){
+        const guardado = localStorage.getItem("desbloqueados");
+        if(guardado !== null){
+            this.pjUnlocked = JSON.parse(guardado);
+        }
+    }
+
+    startGame(){
+        this.level = 0;
+    }
+
+}

@@ -27,7 +27,7 @@ export default class MainMenu extends Phaser.Scene {
                 fontSize: 22,
                 color: "rgb(13, 87, 207)"
         })
-
+        
         // boton para ir a escena de batalla
 
         let botonJugar = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY - 40, "JUGAR", {
@@ -39,7 +39,10 @@ export default class MainMenu extends Phaser.Scene {
 
         botonJugar.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
             inventario.resetInventoryGame();
+            //Si es mammon suma 3 y sino nada
+            inventario.modifyMoney(this.registry.get("gameManager").getPasiva("monedasIniciales"));
             this.registry.set("level", 0);
+            this.registry.remove("player");
             this.scene.start("EscenaBatalla"); 
         });
 

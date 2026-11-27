@@ -11,21 +11,18 @@ export default class tiendaAzufre extends Phaser.Scene {
     }
 
     create() {
-        //gestiona los personajes desbloqueados
-        if (!this.registry.has("personajesDesbloqueados"))
-            this.registry.set("personajesDesbloqueados", ["petra"]);
 
-        //gestiona el personaje seleccionado
-        if (!this.registry.has("personajeSeleccionado"))
-            this.registry.set("personajeSeleccionado", "petra");
+        this.gM = this.registry.get("gameManager");
 
         //obtengo el inventario y el jugador
         if(!this.registry.has("inventario"))
             this.registry.set("inventario", new Inventario());
-        const inventario = this.registry.get("inventario");
+        this.inventario = this.registry.get("inventario");
+
+        this.inventario.modifySulfur(100);
 
         //texto con el dinero 
-        this.Dinero = this.add.text(this.scale.width/2, this.scale.height/4 - 10, "Pines de azufre: " + inventario.checkSulfur(),{font: "bold 30px Arial", color: "#4646c0"});
+        this.Dinero = this.add.text(this.scale.width/2, this.scale.height/4 - 10, "Pines de azufre: " + this.inventario.checkSulfur(),{font: "bold 30px Arial", color: "#4646c0"});
         this.Dinero.setOrigin(0.5,0.5);
         this.Dinero.setDepth(5);
 
@@ -99,10 +96,10 @@ export default class tiendaAzufre extends Phaser.Scene {
         this.contenedor.add(azazel);
 
         const personajes = [
-            { id: "petra", imagen: petra, portrait: "petraGrande", textura: "petra", animacion: "petra_idle", texto: "PETRA\n\nx1 reroll gratis\npor tienda\n\nBola base: normal"},
-            { id: "goliath", imagen: goliath, portrait: "goliathGrande", textura: "goliath", animacion: "goliath_idle", texto: "GOLIATH: 50 pines\n\nTamaño de piedras\nreducido en un 50%,\n+30% de posibilidad\nde encontrar Pin Misil\ny Bola Pesada en\ntienda\n\nBola base: gulosa"},
-            { id: "mammon", imagen: mammon, portrait: "mammonGrande", textura: "mammon", animacion: "mammon_idle", texto: "MAMMON: 75 pines\n\nDinero extra inicial,\nposible descuento en\ntienda, +30% de\nposibilidad de encontrar\nPin Diamante en tienda\n\nBola base: codiciosa"},
-            { id: "azazel", imagen: azazel, portrait: "azazelGrande", textura: "azazel", animacion: "azazel_idle", texto: "AZAZEL: 100 pines\n\nPrimera bola de cada\nset inmune al magma,\n+30% de posibilidad de\nencontrar Bolas de Ira\ny lujuria en tienda\n\nBola base: irascible"}
+            { id: "petra", precio : 0 , imagen: petra, portrait: "petraGrande", textura: "petra", animacion: "petra_idle", texto: "PETRA\n\nx1 reroll gratis\npor tienda\n\nBola base: normal"},
+            { id: "goliath", precio : 50, imagen: goliath, portrait: "goliathGrande", textura: "goliath", animacion: "goliath_idle", texto: "GOLIATH: 50 pines\n\nTamaño de piedras\nreducido en un 50%,\n+30% de posibilidad\nde encontrar Pin Misil\ny Bola Pesada en\ntienda\n\nBola base: gulosa"},
+            { id: "mammon", precio : 75, imagen: mammon, portrait: "mammonGrande", textura: "mammon", animacion: "mammon_idle", texto: "MAMMON: 75 pines\n\nDinero extra inicial,\nposible descuento en\ntienda, +30% de\nposibilidad de encontrar\nPin Diamante en tienda\n\nBola base: codiciosa"},
+            { id: "azazel", precio : 100, imagen: azazel, portrait: "azazelGrande", textura: "azazel", animacion: "azazel_idle", texto: "AZAZEL: 100 pines\n\nPrimera bola de cada\nset inmune al magma,\n+30% de posibilidad de\nencontrar Bolas de Ira\ny lujuria en tienda\n\nBola base: irascible"}
         ];
 
         personajes.forEach(p =>{
@@ -127,14 +124,19 @@ export default class tiendaAzufre extends Phaser.Scene {
             });
 
             p.imagen.on("pointerdown", () => {
-                //lo pongo dentro de desbloqueados en caso de que no lo estuviese
-                const desbloqueados = this.registry.get("personajesDesbloqueados");
-                if (!desbloqueados.includes(p.id)) {
-                    desbloqueados.push(p.id);
-                    this.registry.set("personajesDesbloqueados", desbloqueados);
+                //Si el pj ya esta comprado solo lo selecciona
+                if(this.gM.isUnlocked(p.id))
+                    this.gM.selectPj(p.id);
+                //SIno, y le da el dinero, resta el precio al dinero que tenemos y lo desbloquea
+                else if(!this.gM.isUnlocked(p.id) && this.inventario.checkSulfur() >= p.precio)
+                {
+                    this.inventario.modifySulfur(-p.precio);
+                    this.gM.unlockPj(p.id);
+                    this.gM.selectPj(p.id);
+                    this.Dinero.setText("Pines de azufre: " + this.inventario.checkSulfur());
                 }
-                //selecciona al personaje
-                this.registry.set("personajeSeleccionado", p.id);
+                else console.log("No hay suficiente dinero");
+
                 this.actualizarSeleccion(personajes);
             });
         })
@@ -144,11 +146,8 @@ export default class tiendaAzufre extends Phaser.Scene {
     }
 
     actualizarSeleccion(personajes) {
-        const seleccionado = this.registry.get("personajeSeleccionado");
-        const desbloqueados = this.registry.get("personajesDesbloqueados");
-
         personajes.forEach(p => {
-            if (p.id === seleccionado) {
+            if (p.id === this.gM.pj) {
                 // Reborde visible
                 p.borde.setStrokeStyle(4, 0xffff00);
             }
@@ -157,7 +156,7 @@ export default class tiendaAzufre extends Phaser.Scene {
                 p.borde.setStrokeStyle(0, 0xffffff);
             }
 
-            if(!this.encuentraPersonaje(p.id, desbloqueados)){
+            if(!this.gM.isUnlocked(p.id)){
                 if (!p.unlockable){
                     p.unlockable = this.add.rectangle(
                     p.imagen.x, p.imagen.y, p.imagen.displayWidth + 10, p.imagen.displayHeight + 10, 0x000000, 0.5);
@@ -172,13 +171,13 @@ export default class tiendaAzufre extends Phaser.Scene {
         });
     }
 
-    encuentraPersonaje(id, desbloqueados) {
-        for (let i = 0; i < desbloqueados.length; i++) {
-            if (desbloqueados[i] === id)
-                return true;
-        }
-        return false;
-    }
+    // encuentraPersonaje(id, desbloqueados) {
+    //     for (let i = 0; i < desbloqueados.length; i++) {
+    //         if (desbloqueados[i] === id)
+    //             return true;
+    //     }
+    //     return false;
+    // }
 
     muestraPortrait(img){
         //esto para la animación del objeto, incluso si está en medio de una

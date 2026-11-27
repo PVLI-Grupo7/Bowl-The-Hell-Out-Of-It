@@ -20,9 +20,10 @@ export default class EscenaBatalla extends Phaser.Scene {
         }
         this.inventario = this.registry.get("inventario");
 
+        const personaje = this.registry.get("gameManager").pj;
         //instanciamos a petra arriba a la izquierda
         if (!this.registry.has("player")){
-            this.registry.set("player", new Player(this, 100, 100, "petra", this.inventario, 
+            this.registry.set("player", new Player(this, 100, 100, personaje, this.inventario, 
             (score, acumulador=0) => {
                 this.actualizarPuntuacion(score, acumulador)
                 }

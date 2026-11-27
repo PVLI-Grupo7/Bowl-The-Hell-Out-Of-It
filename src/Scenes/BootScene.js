@@ -1,4 +1,6 @@
 import Inventario from "../Game_Objects/inventario.js"
+import GameManager from "../Game_Objects/GameManager.js";
+
 export default class BootScene extends Phaser.Scene {
     constructor() {
         super({ key: "BootScene" });
@@ -75,7 +77,7 @@ export default class BootScene extends Phaser.Scene {
 
     create() {
         this.createAnims();
-
+        this.registry.set("gameManager", new GameManager());
         this.scene.start("MainMenu");
     }
 

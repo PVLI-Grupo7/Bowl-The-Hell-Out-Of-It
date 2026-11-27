@@ -13,7 +13,7 @@ export default class Player extends Phaser.GameObjects.Sprite {
         this.primerDisparo = true;
         this.strike = false;
 
-        this.play("petra_idle");
+        this.play(texture + "_idle");
     }
 
     preUpdate(t, dt){
