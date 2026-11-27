@@ -1,7 +1,7 @@
 
-export default class Pin extends Phaser.GameObjects.Image{
-    constructor(scene, x, y, texture, width, height, player = null){
-        super(scene, x, y, texture);
+export default class Pin extends Phaser.GameObjects.Sprite{
+    constructor(scene, x, y, texture, width, height, player = null, sprite = 0){
+        super(scene, x, y, texture, sprite);
 
         this.scene.add.existing(this);
         //Para que al girar gire sobre el centro y el collider no se descuadre

@@ -25,6 +25,10 @@ export default class Player extends Phaser.GameObjects.Sprite {
         this.acumulador += puntos;
     }
 
+    addToAcumulador(puntos){
+        this.acumulador += puntos;
+    }
+
     bolasLanzadas(){
         if (this.primerDisparo && this.pinesTirados == 10){
             this.primerDisparo = false;

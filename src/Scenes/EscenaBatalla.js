@@ -1,13 +1,21 @@
-import { DiablilloPetreo, 
-    CuboLava, 
-    DiabloMarchito,
-     EspirituFuego,
-     DiabloLaura } from "../Game_Objects/Enemigos.js";
+import { DiablilloPetreo, CuboLava,DiabloMarchito,EspirituFuego,DiabloLaura } from "../Game_Objects/Enemigos.js";
 import Player from "../Game_Objects/Player.js";
 import BowlingBall from "../Game_Objects/BowlingBall.js";
 import PinManager from "../Game_Objects/PinManager.js";
 import Inventario from "../Game_Objects/inventario.js";
 import Wall from "../Game_Objects/Wall.js";
+//Todas las Bolas{
+import CodiciaBall from '../Game_Objects/Auras/BolaCodiciosa.js';
+import EnvidiaBall from '../Game_Objects/Auras/BolaEnvidiosa.js';
+import GulaBall from '../Game_Objects/Auras/BolaGulosa.js';
+import IraBall from '../Game_Objects/Auras/BolaIrascible.js';
+import LujuriaBall from '../Game_Objects/Auras/BolaLujuriosa.js';
+import NormalBall from '../Game_Objects/Auras/BolaNormal.js';
+import PerezaBall from '../Game_Objects/Auras/BolaPerezosa.js';
+import SoberviaBall from '../Game_Objects/Auras/BolaSoberbia.js';
+//}
+//Extras para las Bolas
+import RastroLujuria from '../Game_Objects/Auras/RastroBolaLujuriosa.js';
 
 export default class EscenaBatalla extends Phaser.Scene {
     constructor() { super({ key: "EscenaBatalla" }); }

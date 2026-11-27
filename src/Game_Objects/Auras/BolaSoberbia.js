@@ -4,7 +4,7 @@ export default class SoberviaBall extends BowlingBall {
 
     constructor(scene, x, y, texture, frame, radius) {
 
-        super(scene, x, y, texture, frame, radius);
+        super(scene, x, y, texture, frame, radius, 2 ,3 ,1);
     }
 
 }

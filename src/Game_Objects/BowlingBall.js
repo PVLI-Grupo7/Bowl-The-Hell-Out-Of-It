@@ -1,5 +1,5 @@
 export default class BowlingBall extends Phaser.GameObjects.Container{
-    constructor(scene, x, y, texture, frame, radious, weight = 2, lives = 3){
+    constructor(scene, x, y, texture, frame, radious, weight = 2, lives = 3, aura = 0){
         super(scene, x, y);
         
         this.sceneRef = scene;
@@ -17,24 +17,22 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         this.ball = this.scene.add.sprite(0,0,texture,frame).setOrigin(0.5,0.5).setDisplaySize(radious,radious);
 
       
-        this.aura = 1;
+        this.aura = aura;
         if (this.aura != 0){
 
             this.shine = this.scene.add.sprite(0, 0, 'Aura', this.aura).setOrigin(0.5, 0.5).setDisplaySize(radious*1.2,radious*1.2);
             this.maskShape = this.scene.add.image(0,0,"ShineMask").setOrigin(0.5,0.5).setDisplaySize(radious*1.2,radious*1.2);
 
             this.add([this.ball,this.shine,this.maskShape]);
-
             this.maskShape.setVisible(false);
             this.shine.enableFilters();
             this.shine.filters.external.addMask(this.maskShape);
 
             this.scene.tweens.add({
                 targets: this.maskShape,
-                y: { from: -32, to: 40 },
-                duration: 1200,
+                y: { from: -50, to: 50 },
+                duration: 1000,
                 repeat: -1,
-                yoyo: true,
                 ease: 'Sine.easeInOut'
             });
         }
@@ -210,6 +208,11 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         this.powerFull.destroy();
 
         super.destroy(fromScene);
+    }
+
+    speedUp(boost){
+        if (!this.hasAlreadyBeenTrown) return;
+        this.body.velocity.scale(boost);
     }
 
 }

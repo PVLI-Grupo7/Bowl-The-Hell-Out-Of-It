@@ -1,7 +1,7 @@
 import Pin from "./Pin.js";
 
 export default class PinManager {
-    constructor(scene, x, y, spacing, player = null, texture = "bolo"){
+    constructor(scene, x, y, spacing, player = null, texture = "Pin_Sprite"){
         
         this.scene = scene;
 
@@ -20,7 +20,7 @@ export default class PinManager {
             const startY = y - (pinsInRow - 1) * spacing / 2;
 
             for(let i = 0; i < pinsInRow; i++){
-                const pin = new Pin(scene, rowX, startY + i * spacing, texture, 25, 60, player);
+                const pin = new Pin(scene, rowX, startY + i * spacing, texture, 30, 75, player, Phaser.Math.Between(0, 6));
                 this.pins.push(pin);
             }
         }
@@ -33,6 +33,14 @@ export default class PinManager {
     }
 
     checkDownPins(){
-        return this.pins.every(pin => pin.isDown);
+        let cont = 0;
+        for (const pin of this.pins){
+            if(pin.hasBeenLaunched) cont++;
+        }
+        return cont;
+    }
+
+    pinquantity(){
+        return this.pins.length;
     }
 }

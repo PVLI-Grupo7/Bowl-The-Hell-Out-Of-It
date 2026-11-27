@@ -3,6 +3,8 @@ import ball from "../Game_Objects/BowlingBall.js";
 import Wall from "../Game_Objects/Wall.js";
 import Obstacle from "../Game_Objects/Obstacle.js";
 import PinManager from "../Game_Objects/PinManager.js";
+import GulaBall from "../Game_Objects/Auras/BolaGulosa.js";
+import IraBall from "../Game_Objects/Auras/BolaIrascible.js";
 
 export default class Trial_Scene_Adan extends Phaser.Scene {
     constructor() {
@@ -76,15 +78,15 @@ export default class Trial_Scene_Adan extends Phaser.Scene {
         if (!this.ball) this.createNewBall();
         this.ball.update(time,delta);
         if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0)))this.killBall();
-        if (this.allPinsDown()){
-         this.scene.start("EscenaAlejandro");
-         return;
-        }
+        // if (this.allPinsDown()){
+        //  this.scene.start("EscenaAlejandro");
+        //  return;
+        // }
     }
 
     //Metodos extra para la demo
     createNewBall(){
-        this.ball = new ball(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
+        this.ball = new IraBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
 
         this.ballColliders = [];
         this.ballColliders.push(
@@ -92,7 +94,7 @@ export default class Trial_Scene_Adan extends Phaser.Scene {
             this.physics.add.collider(this.ball, this.box.wallDown),
             this.physics.add.collider(this.ball, this.box.wallLeft),
 
-            this.physics.add.collider(this.ball, this.obtacles.Rock1)
+            this.physics.add.collider(this.ball, this.obtacles.Rock1, ()=> { if (this.ball instanceof IraBall) this.ball.detonate();})
             // this.physics.add.collider(this.ball, this.obtacles.Rock2),
             // this.physics.add.collider(this.ball, this.obtacles.Rock3),
         );
@@ -102,9 +104,8 @@ export default class Trial_Scene_Adan extends Phaser.Scene {
             //Cuando colisiona con la bola se cae
             this.ballColliders.push(
                 this.physics.add.overlap(this.ball, this.pManager.pins[c], (ball, pin) => {
-                    if (pin.launch(ball.body.velocity, ball.body.center)){
-                        ball.body.velocity.scale(0.8);
-                    }
+                    if (this.ball instanceof IraBall) this.ball.detonate(this.pManager.pins[c]);
+                    else if (pin.launch(ball.body.velocity, ball.body.center)){ball.body.velocity.scale(0.8);}
                 })
             )
 

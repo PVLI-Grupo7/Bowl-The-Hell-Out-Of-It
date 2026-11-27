@@ -4,7 +4,57 @@ export default class GulaBall extends BowlingBall {
 
     constructor(scene, x, y, texture, frame, radius) {
 
-        super(scene, x, y, texture, frame, radius);
+        super(scene, x, y, texture, frame, radius, 2 ,3 ,6);
+
+        this.weight = 3;
+
+        this.growDelay = 200;
+        this.growDuration = 1000;
+
+        this.trowWait = null;
+
+        this.isFullyGrown = false;
+
+        this.startingRadius = radius;
+        this.sizeMultiplayer = 2;
+        this.growStartTimer = null;
+
+
+        this.growProgres = 1/this.sizeMultiplayer;
+    }
+
+    update(time,delta){
+        super.update(time,delta);
+
+        if (this.hasAlreadyBeenTrown){
+            if (this.trowWait == null)this.trowWait = time + this.growDelay;
+
+            if (time > this.trowWait && this.isFullyGrown == false){
+                
+                if(this.growStartTimer == null) this.growStartTimer = time;
+
+                this.growProgres = Math.min((time - this.growStartTimer) / this.growDuration,1);
+
+                let currentRadius = this.startingRadius *(1 + (this.sizeMultiplayer - 1) * this.growProgres);
+
+                this.scaleObject(currentRadius);
+
+                if (this.growProgres >= 1) this.isFullyGrown = true;
+
+                console.debug("Esta creciendo la bola");
+            
+            }
+
+        }
+    }
+
+    scaleObject(radious){
+        this.body.setCircle(radious/2, -radious/2, -radious/2);
+        this.ball.setDisplaySize(radious,radious);
+        if (this.shine){
+            this.shine.setDisplaySize(radious,radious);
+            this.maskShape.setDisplaySize(radious,radious);
+        }
     }
 
 }
