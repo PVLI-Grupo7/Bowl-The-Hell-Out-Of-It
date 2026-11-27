@@ -10,9 +10,6 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         this.body.setCircle(radious/2, -radious/2, -radious/2);
         this.body.setBounce(0.75);
         
-
-
-
         //Apariencia de la bola
         
         this.setDepth(100);
@@ -44,8 +41,6 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         else this.add([this.ball]);
 
 
-
-
         //Propiedades de la bola (En el futuro quizas tenga un constructor masivo donde se le pasen todas sus propiedades)
         //Peso, ligero = 1, medio = 2, pesado = 3
         this.weight = weight;
@@ -72,6 +67,8 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         this.maxSpeed = 800;
         //Inputs
         scene.input.on("pointerdown", this.onClick, this);
+        scene.events.on("pause", this.pauseSound, this);
+        scene.events.on("resume", this.resumeSound, this);
         // Flechas
         this.arrow = scene.add.image(this.x + 18, this.y, "direction_arrow").setOrigin(0, 0.5).setFlipX(true).setDisplaySize(90,35);
         this.powerFull = scene.add.image(this.x - 50, this.y  + 60 , "full_powerBar").setDisplaySize(12,150).setOrigin(0.5, 1).setVisible(false);
@@ -175,6 +172,17 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         }
     }
 
+    //Para pausar sonidos cuando se entra al menu de pausa(de moemnto solo el que rueda)
+    pauseSound(){
+        if(this.rollingSound && this.rollingSound.isPlaying)
+            this.rollingSound.pause();
+    }
+
+    resumeSound(){
+        if(this.rollingSound && this.rollingSound.isPaused)
+            this.rollingSound.resume();
+    }
+
     //Resetea la pelota a su posicion inicial si le quedan vidas
     reset(){
         if(this.lives <= 0) return;
@@ -190,8 +198,9 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
     //Metodo para cargarse elementos que causan problemas al borrar la bola
     destroy(fromScene) {
         if (this.sceneRef){
-        this.sceneRef.input.off("pointerdown", this.onClick, this);
-        this.sceneRef.input.keyboard.off("keydown-R", this.reset, this);
+            this.sceneRef.input.off("pointerdown", this.onClick, this);
+            this.sceneRef.events.off("pause", this.pauseRolling, this);
+            this.sceneRef.events.off("resume", this.resumeRolling, this);
         }
 
         this.rollingSound.stop();
