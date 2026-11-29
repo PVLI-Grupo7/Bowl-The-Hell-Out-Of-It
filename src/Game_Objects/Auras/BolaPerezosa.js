@@ -20,7 +20,6 @@ export default class PerezaBall extends BowlingBall {
         futureposition.y = this.y + this.body.velocity.y * delta;
 
         if (!this.canGoTrough)return;
-        if (checkGhost())
 
     }
 

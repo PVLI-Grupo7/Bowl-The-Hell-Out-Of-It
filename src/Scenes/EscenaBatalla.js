@@ -77,10 +77,14 @@ export default class EscenaBatalla extends Phaser.Scene {
             wallLeft: new Wall(this, 20, 440, "Wall_Prototype", 30, this.scale.height / 2)
         };
 
+        this.pManager = new PinManager(this, 650, 450, 40, this.player, "Pin_Sprite");
+
+
         // creamos bolos, la primera bola y comprobamos si ya tiene 100 puntos
-        this.crearBolos();
         this.createNewBall();
         this.comprobarBatallaCompletada(this.player.score);
+
+
 
         // menu de pausa con ESC y reiniciar bola con R (igual que en la otra escena)
 
@@ -93,28 +97,7 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.input.keyboard.on("keydown-R", this.resetBall, this);
     }
 
-    crearBolos() 
-    {
-
-        // limpiamos colisiones y bolos viejos antes de poner los nuevos
-        this.pinColliders.forEach(c => c && c.destroy());
-        this.pinColliders = [];
-        if (this.pManager?.pins) this.pManager.pins.forEach(p => p?.destroy?.());
-
-        this.pManager = new PinManager(this, 650, 450, 40, this.player, "bolo");
-        for (const pin of this.pManager.pins) {
-            this.pinColliders.push(
-                this.physics.add.collider(pin, this.box.wallUp),
-                this.physics.add.collider(pin, this.box.wallDown),
-                this.physics.add.collider(pin, this.box.wallLeft)
-            );
-        }
-        // que los bolos se empujen entre ellos al chocar
-        this.pinColliders.push(this.physics.add.overlap(this.pManager.pins, this.pManager.pins, (a, b) => {
-            a.launch(b.body.velocity, b.body.center);
-            b.launch(a.body.velocity, a.body.center);
-        }));
-    }
+    
 
     update(time, delta) 
     {
@@ -123,10 +106,11 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.ball.update(time, delta);
 
         // si la bola se sale por la derecha o se queda parada tras lanzarla, pasamos turno
-        const v = this.ball.body.velocity;
-        if (this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenTrown && v.x === 0 && v.y === 0)) 
-        {
-            if (this.ball.hasAlreadyBeenTrown) this.finalizarTurno();
+        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
+            
+            if (this.ball.hasAlreadyBeenTrown) {
+                this.finalizarTurno();
+            }
             this.killBall();
         }
     }
@@ -137,8 +121,8 @@ export default class EscenaBatalla extends Phaser.Scene {
 
         const aura = this.sigBolaSinAura ? 0 : 1;
         this.sigBolaSinAura = false;
-
-        this.ball = new BowlingBall(this, 100, 450, "Ball", Phaser.Math.Between(0, 15), 50, 2, 100, aura);
+        console.log("Creamos una nueva bola");
+        this.ball = new IraBall(this, 100, 450, "Ball", Phaser.Math.Between(0, 15), 50, 2, 100, aura);
         this.ball.aura = aura;
         this.ball.bolosIncineradosPendientes = 0;
         if (!aura && typeof this.ball.quitarAura === "function") this.ball.quitarAura();
@@ -161,17 +145,16 @@ export default class EscenaBatalla extends Phaser.Scene {
         
         for (const pin of this.pManager.pins) {
         // choques de la bola con los bolos y efecto de magma
-        this.ballColliders.push(this.physics.add.overlap(this.ball, pin, (ball, p) => {
-            if (!p.launch(ball.body.velocity, ball.body.center)) return; // si no se derriba, no hacemos nada
-            ball.body.velocity.scale(0.8); // frenamos un poco la bola al chocar
+            this.ballColliders.push(this.physics.add.overlap(this.ball, pin, (ball, p) => {
+                if (!p.launch(ball.body.velocity, ball.body.center)) return; // si no se derriba, no hacemos nada
+                ball.body.velocity.scale(0.8); // frenamos un poco la bola al chocar
 
-            if (ball.bolosIncineradosPendientes > 0) {
-                ball.bolosIncineradosPendientes--;
-                this.player.acumulador = 0; // incineramos los puntos acumulados de este golpe
-                this.mostrarFeedback(p.x, p.y - 25, "0 pts (Magma)", "#ff4500");
-            }
-        }));
-
+                if (ball.bolosIncineradosPendientes > 0) {
+                    ball.bolosIncineradosPendientes--;
+                    this.player.acumulador = 0; // incineramos los puntos acumulados de este golpe
+                    this.mostrarFeedback(p.x, p.y - 25, "0 pts (Magma)", "#ff4500");
+                }
+            }));
         }
     }
 
@@ -183,6 +166,7 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.ballColliders = [];
         this.ball.destroy();
         this.ball = null;
+        console.debug("Matamos la bola");
     }
 
     resetBall() {
@@ -209,20 +193,41 @@ export default class EscenaBatalla extends Phaser.Scene {
     }
 
     finalizarTurno() {
-        this.esperandoFinTurno = true;
+        //this.esperandoFinTurno = true;
         this.player.bolasLanzadas();
         this.incineracionesUpdate = 0;
         this.updateTrows();
     }
 
-    updateTrows() {
-        // bola infinita: siempre crea otra bola tras un pequeño retraso
-        this.time.delayedCall(300, () => {
-            this.esperandoFinTurno = false;
-            this.trows++;
-            if (this.pManager.checkDownPins()) this.crearBolos();
-            this.createNewBall();
-        });
+
+    updateTrows(){
+
+        this.time.delayedCall(300, ()=>{
+
+            let CurrentDownPins = this.pManager.checkDownPins();
+            let pinsTrownThisLaunch = CurrentDownPins - (this.pinAmount - this.pinsUpLastTurn);
+
+            if(this.lastBall === EnvidiaBall){
+                this.player.addToAcumulador(pinsTrownThisLaunch);
+                this.hacerDanoAlEnemigo(Math.ceil(pinsTrownThisLaunch/2));
+            }
+
+            if (this.trows % 2 == 0){
+ 
+                if (CurrentDownPins == this.pinAmount){
+                    this.trows = this.trows + 2;
+                    this.pManager.resetPins();
+                    this.pinsUpLastTurn = this.pinAmount;
+                }
+                else this.trows++;
+                this.pinsUpLastTurn = this.pinAmount - CurrentDownPins;
+            } 
+            else {
+                this.trows++;
+                this.pManager.resetPins();
+                this.pinsUpLastTurn = this.pinAmount;
+            }
+        })       
     }
 
     actualizarPuntuacion(score, acumulador) {
