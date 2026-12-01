@@ -15,12 +15,12 @@ export default class BootScene extends Phaser.Scene {
             frameWidth:16,
             frameHeight:16
         });
-                this.load.spritesheet("Aura" , "src/Game_Art/Ball_Final/Auras72x72px.png", {
+        this.load.spritesheet("Aura", "src/Game_Art/Ball_Final/Auras72x72px.png", {
             frameWidth:18,
             frameHeight:18
         });
         this.load.image("ShineMask","src/Game_Art/Ball_Final/Mascara.png")
-        this.load.spritesheet("Pin_Sprite" , "src/Game_Art/Pin_Final/Pins70x25px.png", {
+        this.load.spritesheet("Pin_Sprite", "src/Game_Art/Pin_Final/Pins70x25px.png", {
             frameWidth:10,
             frameHeight:25
         });
@@ -29,12 +29,6 @@ export default class BootScene extends Phaser.Scene {
 
         this.load.image("Tienda","src/Game_Art/FondoTiendaTemporal.png");
 
-        this.load.image("Pin1","src/Game_Art/pinNormal.jpg");
-        this.load.image("Pin2","src/Game_Art/pinCutre1.jpg");
-        this.load.image("Pin3","src/Game_Art/pinCutre2.jpg");
-        this.load.image("Bola1","src/Game_Art/bolaNormal.jpg");
-        this.load.image("Bola2","src/Game_Art/bolaCutre1.jpg");
-        this.load.image("Bola3","src/Game_Art/bolaCutre2.jpg");
         this.load.image("redArrow","src/Game_Art/flechaRoja.png");
         this.load.image("Restock","src/Game_Art/Restock.jpg");
         this.load.image("enemigo", "src/Game_Art/enemigo.png");
@@ -44,6 +38,7 @@ export default class BootScene extends Phaser.Scene {
         this.load.image("pared_abajo", "src/Game_Art/Pared_abajo.png");
         this.load.image("pared_arriba", "src/Game_Art/Pared_arriba.png");
         this.load.image("pared_izq", "src/Game_Art/Pared_izquierda.png");
+        this.load.image("globoText", "src/Game_Art/globoTexto.png")
 
 
         this.load.spritesheet("petra", "src/Game_Art/petra.png",{
@@ -79,6 +74,12 @@ export default class BootScene extends Phaser.Scene {
         this.load.audio("colision_bola", "src/Game_Art/Audio/Colision_Bola.mp3");
         this.load.audio("bola_rodando", "src/Game_Art/Audio/Bola_Rodando.wav");
         this.load.audio("pin_cayendo", "src/Game_Art/Audio/Colision_Pin.mp3");
+
+        //https://www.shutterstock.com/es/image-vector/pirate-parrot-character-pixel-art-tropical-1912242604?dd_referrer=https%3A%2F%2Fwww.google.com%2F
+        this.load.spritesheet("loro", "src/Game_Art/loro.png",{
+            frameWidth: 32,
+            frameHeight: 32
+        })
     }
 
     create() {
@@ -112,5 +113,11 @@ export default class BootScene extends Phaser.Scene {
             frameRate: 3,
             repeat: -1
         });
+        this.anims.create({
+            key: "loro_idle",
+            frames: this.anims.generateFrameNumbers("loro", {start: 0, end: 2}),
+            frameRate: 3,
+            repeat: -1
+        })
     }
 }

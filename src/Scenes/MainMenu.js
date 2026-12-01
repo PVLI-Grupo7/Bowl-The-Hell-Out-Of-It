@@ -109,7 +109,7 @@ export default class MainMenu extends Phaser.Scene {
 
         let button_javier = this.add.image(this.scale.width - 200,this.scale.height/3,"escena").setScale(0.4,0.4);
         button_javier.setInteractive();
-        button_javier.on("pointerup",()=>{this.scene.start("EscenaJavier");})
+        button_javier.on("pointerup",()=>{this.scene.start("EscenaAlejandro");})
 
         let button_diego = this.add.image(this.scale.width/2,this.scale.height/2,"xd");
         button_diego.setInteractive();

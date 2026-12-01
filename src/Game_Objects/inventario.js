@@ -1,19 +1,35 @@
-export default class Inventario {
+import {buscarItem} from "./catalogo.js";
+
+export default class Inventario{
     constructor(dinero=10) {
         this.items = [];
+        this.invPines = [];
         this.dinero = dinero;
         this.sulfur = 0;
         this.loadSulfur();
     }
 
     // Añadir item
-    addItem(item) {
-        this.items.push(item);
+    addItem(id){
+        const item = buscarItem(id);
+        if (item.textura == "Aura"){
+            this.items.push(item);   // { id, frame, info, textura }
+        }
+        else 
+            this.invPines.push(item)
     }
 
     // Consultar si un item está en el inventario
-    hasItem(item) {
-        return this.items.includes(item);
+    hasItem(item){
+        return this.items.some(item => item.id === id);
+    }
+
+    //quitar un item del inventario
+    removeItem(item){
+        const indice = this.items.indexOf(item);
+        if (indice === -1) return false;
+        this.items.splice(indice, 1);
+        return true;
     }
 
     // Tanto para ganar como perder dinero, si es perder entonces será negativo

@@ -15,7 +15,7 @@ export default class ItemTienda extends Phaser.GameObjects.Image {
         const inventario = this.scene.game.registry.get("inventario");
 
         if (inventario && inventario.checkMoney() >= 4) {
-            inventario.addItem(this.texture);
+            inventario.addItem(this.datos.id);
             inventario.modifyMoney(-4);
         }
     }

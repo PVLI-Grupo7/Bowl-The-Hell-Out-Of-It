@@ -4,6 +4,8 @@ import Inventario from "../Game_Objects/inventario.js";
 import bola from "../Game_Objects/BowlingBall.js";
 import Wall from "../Game_Objects/Wall.js";
 
+import {listaBolo, listaPin, buscarItem} from "../Game_Objects/catalogo.js";
+
 export default class EscenaAlejandro extends Phaser.Scene {
     constructor() {
         super({ key: "EscenaAlejandro" });
@@ -16,10 +18,6 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.Restock2;
         this.inventario;
         this.textoInnecesario;
-
-        //Listas de items disponibles en la tienda
-        this.listaPin = ["Pin1", "Pin2", "Pin3"];
-        this.listaBolo = ["Bola1", "Bola2", "Bola3"];
     }
 
     create(){
@@ -29,18 +27,64 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.tienda.setDepth(0);
 
 
-        //Creacion de los items de tienda 
-        this.numRandomPin = this.listaPin[Phaser.Math.Between(0, 2)]
-        this.itemTienda1 = new ItemTienda(this, 680, 188, this.numRandomPin);
-        this.itemTienda1.setScale(0.25);
+        //Creacion de los items de tienda (primero necesito las texturas)
+        //pin
+        this.pinTienda = listaPin[Phaser.Math.Between(1, listaPin.length - 1)];
+        this.itemTienda1 = new ItemTienda(this, 680, 188, "Pin_Sprite");
+        this.itemTienda1.setFrame(this.pinTienda.frame);
+        this.itemTienda1.datos = this.pinTienda;
+        this.itemTienda1.setScale(3);
         this.itemTienda1.setDepth(1);
         this.itemTienda1.setOrigin(0,0);
 
-        this.numRandomBola = this.listaBolo[Phaser.Math.Between(0, 2)]
-        this.itemTienda2 = new ItemTienda(this, 680, 348, this.numRandomBola);
-        this.itemTienda2.setScale(0.25);
+        
+        //bola
+        this.bolaTienda = listaBolo[Phaser.Math.Between(1, listaBolo.length - 1)];
+        this.itemTienda2 = new ItemTienda(this, 680, 348, "Aura");
+        this.itemTienda2.setFrame(this.bolaTienda.frame);
+        this.itemTienda2.datos = this.bolaTienda;
+        this.itemTienda2.setScale(3);
         this.itemTienda2.setDepth(1);
         this.itemTienda2.setOrigin(0,0);
+
+
+        //globo de texto con la info
+        this.globoText = this.add.image(280, 90, "globoText");
+        this.globoText.setScale(0.4, 0.15);
+        this.globoText.setFlipX(true);
+        this.globoText.setFlipY(true);
+        this.globoText.setVisible(false);
+
+        
+        //Texto de información según el item de la tienda que se seleccione con el ratón
+        this.info = this.add.text(60, 60, "", {font: "20px Arial", color: "#272525"}).setOrigin(0, 0).setScrollFactor(0, 0);
+        this.info.setVisible(false);
+
+
+        //loro pirata (se llama gustavo)
+        this.gustavo = this.add.sprite(600, 100, "loro");
+        this.gustavo.play("loro_idle");
+        this.gustavo.setScale(4);
+        this.gustavo.setDepth(10);
+        //si le pasas el cursor por encima te dice como vender las bolas
+        this.gustavo.setInteractive();
+        this.gustavo.on("pointerover", () => {
+            this.info.setText("Lo de abajo es tu inventario de bolas.\nSólo puedes tener "+ "6" +" al mismo tiempo,\nsi quieres cambiar alguna, véndemela");
+            this.globoText.setVisible(true);
+            this.info.setVisible(true);
+        });
+        this.gustavo.on("pointerout", () => {
+            this.info.setVisible(false);
+            this.globoText.setVisible(false);
+        });
+
+
+        //texto para el tamaño del inventario
+        this.taminv = this.add.text(30, 450, "0 / 6", {font: "20px Arial", color: "#272525"}).setOrigin(0, 0)
+
+
+        this.mostrarInfo(this.itemTienda1);
+        this.mostrarInfo(this.itemTienda2);
 
 
         //Creacion de la flecha para cambiar de escena
@@ -66,7 +110,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
 
         //Creacion de la bola
-        this.ball = new bola(this, 200, 300, "Ball_Prototype", Phaser.Math.Between(0, 15), 50, 2, 100);
+        this.ball = new bola(this, 200, 300, "Ball", Phaser.Math.Between(0, 15), 50, 2, 100);
 
 
         //Aqui se crea el jugador y su inventario (si no existen ya)
@@ -85,6 +129,8 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.player.x = 60;
         this.player.y = 300;
         this.player.setScale(3);
+
+        this.inventarioMax = 6 //(esto es temporal, ya que los personajes no están hechos)
 
 
         //Cajas de colisiones que encasan la tienda
@@ -105,7 +151,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
 
         //Texto con el dinero
-        this.textMoney = this.add.text(20, 200, "Dinero: " + this.inventario.dinero + " (M)", { font: "20px Arial", fill: "#272525" }).setOrigin(0, 0).setScrollFactor(0,0);
+        this.textMoney = this.add.text(20, 200, "Dinero: " + this.inventario.dinero, { font: "20px Arial", fill: "#272525" }).setOrigin(0, 0).setScrollFactor(0,0);
 
 
         //Gestión de colisiones con los distintos items de la tienda
@@ -116,33 +162,37 @@ export default class EscenaAlejandro extends Phaser.Scene {
             this.randomizaTienda();
         });
 
+
+        //item de pin
         this.physics.add.overlap(this.ball, this.itemTienda1, (ball, item) => {
             if (this.inventario.checkMoney() >= 4){
                 item.comprarItem();
                 item.setVisible(false);
+                item.body.enable = false;
                 this.updateMoney();
             }
             this.ball.reset();
         });
+
+
+        //item de bola
         this.physics.add.overlap(this.ball, this.itemTienda2, (ball, item) => {
-            if (this.inventario.checkMoney() >= 4){
-                item.comprarItem();
-                item.setVisible(false);
-                this.updateMoney();
+            if (this.inventario.items.length != this.inventarioMax){
+                if (this.inventario.checkMoney() >= 4){
+                    item.comprarItem();
+                    item.setVisible(false);
+                    item.body.enable = false;
+                    this.updateMoney();
+                    this.mostrarInventario();
+                }
+            }
+            else {
+                this.info.setText("Tu inventario de bolas está lleno!\nPrueba a vender alguna para hacer espacio");
+                this.globoText.setVisible(true);
+                this.info.setVisible(true);
             }
             this.ball.reset();
         });
-
-
-        //Texto de información según el item de la tienda que se seleccione con el ratón
-        this.info = this.add.text(20, 500, "", {font: "20px Arial", color: "#272525"}).setOrigin(0, 0).setScrollFactor(0, 0);
-        this.info.setVisible(false);
-
-        this.itemTienda1.setInteractive();
-        this.itemTienda2.setInteractive();
-
-        this.mostrarInfo(this.itemTienda1);
-        this.mostrarInfo(this.itemTienda2);
 
 
         //Hack de gemas infinitas clash royale (funciona en 2017!)
@@ -156,6 +206,17 @@ export default class EscenaAlejandro extends Phaser.Scene {
         });
 
 
+        //tecla para vender
+        this.itemHover = null;
+        this.teclaV = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V);
+        this.teclaV.on("down", () => {
+            if (this.itemHover) {
+                console.log(this.inventario.items.length)
+                this.vendeItem(this.itemHover.item, this.itemHover.imagen);
+                console.log(this.inventario.items.length)
+            }
+        });
+
 
         //Menú de pausa
         this.teclaEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
@@ -167,8 +228,19 @@ export default class EscenaAlejandro extends Phaser.Scene {
             this.scene.pause();
         })
 
+
         //Para resetear
         this.input.keyboard.on("keydown-R", () => this.ball.reset());
+
+
+        //inventario
+        this.mostrarInventario();
+
+
+        //si no pongo esto por alguna razón al pausar y resumir la escena, el listener pillaba y ejecutaba vendeitem muchas veces 
+        this.events.once("shutdown", () => {
+            this.teclaV.removeAllListeners();
+        });
     }
 
     activaCheats(){
@@ -180,28 +252,33 @@ export default class EscenaAlejandro extends Phaser.Scene {
     }
 
     randomizaTienda(){  
-        //Randomiza los items de la tienda si el jugador tiene el dinero 
-        //suficiente y le resta 1 al dinero del jugador. Tambien se
+        //Randomiza los items de la tienda si el jugador tiene el dinero suficiente y le resta 1 al dinero del jugador. Tambien se
         //asegura de que el item random es distinto al anterior
         if (this.inventario && this.inventario.checkMoney() >= 1){
-            let npin;
-            let nbola;
+            let npin = this.itemTienda1.datos.frame;
+            let nbola = this.itemTienda2.datos.frame;
+
+            //asi lo que saco es una copia del item del listado, no una referencia a este
+            do {
+                npin = {...listaPin[Phaser.Math.Between(1, listaPin.length - 1)]};
+            } while(npin.frame == this.itemTienda1.datos.frame);
 
             do {
-                npin = this.listaPin[Phaser.Math.Between(0, 2)];
-            } while(npin == this.numRandomPin);
+                nbola = { ...listaBolo[Phaser.Math.Between(1, listaBolo.length - 1)] };
+            } while(nbola.frame == this.itemTienda2.datos.frame);
+            
+            let framePin = this.textures.get("Pin_Sprite").get(npin.frame)
+            let frameBolo = this.textures.get("Aura").get(nbola.frame)
 
-            do {
-                nbola = this.listaBolo[Phaser.Math.Between(0, 2)];
-            } while(nbola == this.numRandomBola);
+            this.itemTienda1.body.enable = true;
+            this.itemTienda2.body.enable = true;
 
-            this.numRandomPin = npin;
-            this.numRandomBola = nbola;
-
-            this.itemTienda1.setTexture(this.numRandomPin);
+            this.itemTienda1.setFrame(framePin);
             this.itemTienda1.setVisible(true);
-            this.itemTienda2.setTexture(this.numRandomBola);
+            this.itemTienda1.datos = npin;
+            this.itemTienda2.setFrame(frameBolo);
             this.itemTienda2.setVisible(true);
+            this.itemTienda2.datos = nbola;
 
             this.inventario.modifyMoney(-1);
             this.updateMoney();
@@ -211,31 +288,90 @@ export default class EscenaAlejandro extends Phaser.Scene {
     }
 
     updateMoney(){
-        this.textMoney.setText("Dinero: " + this.inventario.dinero + " (M)");
+        this.textMoney.setText("Dinero: " + this.inventario.dinero);
     }
 
     mostrarInfo(item) {
-        item.on("pointerover", () => {
-            const descripciones = {
-                "Pin1": "Pin normalito",
-                "Pin2": "Este es un ejemplo, muy feo",
-                "Pin3": "Tambien un ejemplo, incluso mas feo",
+        item.setInteractive();
 
-                "Bola1": "Bola normalita",
-                "Bola2": "Bola pero un poco mas fea",
-                "Bola3": "Bola pero la más fea"
-            };
-            this.info.setText(descripciones[item.texture.key] || "");
+        item.on("pointerover", () => {
+            this.info.setText(item.datos.info);
+            this.globoText.setVisible(true);
             this.info.setVisible(true);
         });
 
-        item.on("pointerout", () => {this.info.setVisible(false);});
+        item.on("pointerout", () => {
+            this.info.setVisible(false);
+            this.globoText.setVisible(false);
+        });
     }
+
     update(time,delta){
         if (!this.ball || !this.ball.active || !this.ball.body) {
             return;
         }
         this.ball.update(time,delta);
         if((this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0)))this.ball.reset();
+    }
+
+    //esta función se asegura de mostrar el inventario dependiendo de lo que tenga el jugador
+    mostrarInventario(){
+        if(this.contenedor){
+            this.contenedor.removeAll(true);
+            this.contenedor.destroy();
+        }
+        this.contenedor = this.add.container(0, 0);
+        this.itemHover = null;
+
+        let listaItems = this.inventario.items;
+
+        const x = 20;
+        const y = 500;
+        const separacion = 60;
+        let indice = 0;
+
+        listaItems.forEach((item) => {
+            if (item.textura == "Aura"){
+                let auras = this.add.image(x + indice * separacion, y, item.textura, item.frame)
+                    .setScale(3)
+                    .setOrigin(0, 0)
+                    .setDepth(1)
+                    .setInteractive({useHandCursor: true});
+                ++indice;
+                this.contenedor.add(auras);
+
+                //información
+                auras.on("pointerover", () => {
+                    this.itemHover = {item, imagen: auras};
+                    this.info.setText(item.info + "\nPresiona V para vender (+2 monedas)");
+                    this.globoText.setVisible(true);
+                    this.info.setVisible(true);
+                });
+                auras.on("pointerout", () => {
+                    if (this.itemHover && this.itemHover.imagen === auras) {
+                        this.itemHover = null;
+                    }
+
+                    this.info.setVisible(false);
+                    this.globoText.setVisible(false);
+                });
+            }
+        });
+        this.taminv.setText(indice + " / 6");
+    }
+
+    //método que vende el item en específico
+    vendeItem(item, imagen){
+        this.itemHover = null;
+        if (!this.inventario.removeItem(item)) return;
+
+        imagen.destroy();                 // destruye esa imagen concreta
+        this.inventario.modifyMoney(2);
+        this.updateMoney();
+
+        this.info.setVisible(false);
+        this.globoText.setVisible(false);
+
+        this.mostrarInventario();
     }
 }
