@@ -276,7 +276,6 @@ export default class EscenaBatalla extends Phaser.Scene {
                 this.pinsUpLastTurn = this.pinAmount;
                 this.ScoreDisplay.AddScoreToExistinSet(pinsTrownThisLaunch);
             }
-            console.debug("Pines tirados = ", pinsTrownThisLaunch);
         })       
     }
 
