@@ -19,10 +19,10 @@ export default class Inventario{
             this.invPines.push(item)
     }
 
-    // Consultar si un item está en el inventario
-    hasItem(item){
-        return this.items.some(item => item.id === id);
-    }
+    // Consultar si un item está en el inventario, devuelve true o false
+    hasItem(id){
+        return this.items.some(item => item.id === id) || this.invPines.some(pin => pin.id === id);
+}
 
     //quitar un item del inventario
     removeItem(item){

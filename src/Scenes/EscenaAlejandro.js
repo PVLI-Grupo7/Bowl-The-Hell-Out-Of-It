@@ -3,8 +3,9 @@ import Player from "../Game_Objects/Player.js";
 import Inventario from "../Game_Objects/inventario.js";
 import bola from "../Game_Objects/BowlingBall.js";
 import Wall from "../Game_Objects/Wall.js";
+import railBolas from "../Game_Objects/railBolas.js"
 
-import {listaBolo, listaPin, buscarItem} from "../Game_Objects/catalogo.js";
+import {listaBolo, listaPin} from "../Game_Objects/catalogo.js";
 
 export default class EscenaAlejandro extends Phaser.Scene {
     constructor() {
@@ -67,7 +68,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         //si le pasas el cursor por encima te dice como vender las bolas
         this.gustavo.setInteractive();
         this.gustavo.on("pointerover", () => {
-            this.info.setText("Lo de abajo es tu inventario de bolas.\nSólo puedes tener "+ "6" +" al mismo tiempo,\nsi quieres cambiar alguna, véndemela");
+            this.info.setText("Todos cuesta 4 monedas. Lo de abajo es tu\ninventario de bolas. Sólo puedes tener "+ "6" +" al mismo\ntiempo, si quieres cambiar alguna, véndemela");
             this.globoText.setVisible(true);
             this.info.setVisible(true);
         });
@@ -201,14 +202,22 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
         //item de pin
         this.physics.add.overlap(this.ball, this.itemTienda1, (ball, item) => {
-            if (this.inventario.checkMoney() >= 4){
-                item.comprarItem();
-                item.setVisible(false);
-                item.body.enable = false;
-                this.updateMoney();
+            //solo lo compra si el item no está en el inventario
+            if (!this.inventario.hasItem(item.datos.id)){
+                if (this.inventario.checkMoney() >= 4){
+                    item.comprarItem();
+                    item.setVisible(false);
+                    item.body.enable = false;
+                    this.updateMoney();
+                }
+                else {
+                    this.info.setText("No tienes dinero suficiente!!!");
+                    this.globoText.setVisible(true);
+                    this.info.setVisible(true);
+                }
             }
-            else {
-                this.info.setText("No tienes dinero suficiente!!!");
+            else{
+                this.info.setText("Ya tienes este pin!\nDe nada te sirven copias de pines");
                 this.globoText.setVisible(true);
                 this.info.setVisible(true);
             }
@@ -257,9 +266,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.teclaV = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V);
         this.teclaV.on("down", () => {
             if (this.itemHover) {
-                console.log(this.inventario.items.length)
                 this.vendeItem(this.itemHover.item, this.itemHover.imagen);
-                console.log(this.inventario.items.length)
             }
         });
 
@@ -384,31 +391,29 @@ export default class EscenaAlejandro extends Phaser.Scene {
         let indice = 0;
 
         listaItems.forEach((item) => {
-            if (item.textura == "Aura"){
-                let auras = this.add.image(x + indice * separacion, y, item.textura, item.frame)
-                    .setScale(3)
-                    .setOrigin(0, 0)
-                    .setDepth(1)
-                    .setInteractive({useHandCursor: true});
-                ++indice;
-                this.contenedor.add(auras);
+            let auras = this.add.image(x + indice * separacion, y, item.textura, item.frame)
+                .setScale(3)
+                .setOrigin(0, 0)
+                .setDepth(1)
+                .setInteractive({useHandCursor: true});
+            ++indice;
+            this.contenedor.add(auras);
 
-                //información
-                auras.on("pointerover", () => {
-                    this.itemHover = {item, imagen: auras};
-                    this.info.setText(item.info + "\nPresiona V para vender (+2 monedas)");
-                    this.globoText.setVisible(true);
-                    this.info.setVisible(true);
-                });
-                auras.on("pointerout", () => {
-                    if (this.itemHover && this.itemHover.imagen === auras) {
-                        this.itemHover = null;
-                    }
+            //información
+            auras.on("pointerover", () => {
+                this.itemHover = {item, imagen: auras};
+                this.info.setText(item.info + "\nPresiona V para vender (+2 monedas)");
+                this.globoText.setVisible(true);
+                this.info.setVisible(true);
+            });
+            auras.on("pointerout", () => {
+                if (this.itemHover && this.itemHover.imagen === auras) {
+                    this.itemHover = null;
+                }
 
-                    this.info.setVisible(false);
-                    this.globoText.setVisible(false);
-                });
-            }
+                this.info.setVisible(false);
+                this.globoText.setVisible(false);
+            });
         });
         this.taminv.setText(indice + " / 6");
     }
