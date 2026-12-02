@@ -197,8 +197,8 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
     destroy(fromScene) {
         if (this.sceneRef){
             this.sceneRef.input.off("pointerdown", this.onClick, this);
-            this.sceneRef.events.off("pause", this.pauseRolling, this);
-            this.sceneRef.events.off("resume", this.resumeRolling, this);
+            this.sceneRef.events.off("pause", this.pauseSound, this);
+            this.sceneRef.events.off("resume", this.resumeSound, this);
         }
 
         this.rollingSound.stop();

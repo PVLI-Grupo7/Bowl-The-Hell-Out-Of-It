@@ -19,8 +19,6 @@ export default class tiendaAzufre extends Phaser.Scene {
             this.registry.set("inventario", new Inventario());
         this.inventario = this.registry.get("inventario");
 
-        this.inventario.modifySulfur(100);
-
         //texto con el dinero 
         this.Dinero = this.add.text(this.scale.width/2, this.scale.height/4 - 10, "Pines de azufre: " + this.inventario.checkSulfur(),{font: "bold 30px Arial", color: "#4646c0"});
         this.Dinero.setOrigin(0.5,0.5);

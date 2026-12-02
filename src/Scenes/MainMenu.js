@@ -42,8 +42,7 @@ export default class MainMenu extends Phaser.Scene {
             //Si es mammon suma 3 y sino nada
             inventario.modifyMoney(this.registry.get("gameManager").getPasiva("monedasIniciales"));
             this.registry.set("level", 0);
-            this.registry.remove("player");
-            this.scene.start("EscenaBatalla"); 
+            this.scene.start("FinalScene"); 
         });
 
         // boton tienda de personajes
