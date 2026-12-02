@@ -10,14 +10,12 @@ export default class EscenaAlejandro extends Phaser.Scene {
     constructor() {
         super({ key: "EscenaAlejandro" });
 
-        this.numRandomPin;
-        this.numRandomBola;
-        this.itemTienda1;
+        this.itemTienda1;       //los items que se muestran en la tienda
         this.itemTienda2;
-        this.Restock1;
+        this.Restock1;          //botones de restock
         this.Restock2;
-        this.inventario;
-        this.textoInnecesario;
+        this.inventario;        //inventario del jugador
+        this.textoInnecesario;  //texto que en verdad no hace falta, es solo para rellenar una funcion del player que no se usa aqui
     }
 
     create(){
@@ -30,7 +28,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         //Creacion de los items de tienda (primero necesito las texturas)
         //pin
         this.pinTienda = listaPin[Phaser.Math.Between(1, listaPin.length - 1)];
-        this.itemTienda1 = new ItemTienda(this, 680, 188, "Pin_Sprite");
+        this.itemTienda1 = new ItemTienda(this, 690, 188, "Pin_Sprite");
         this.itemTienda1.setFrame(this.pinTienda.frame);
         this.itemTienda1.datos = this.pinTienda;
         this.itemTienda1.setScale(3);
@@ -91,22 +89,60 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.arrow = this.add.image(680, 268, "redArrow").setOrigin(0,0);
         this.arrow.setScale(0.25);
         this.arrow.setDepth(1);
+
+        this.arrow.setInteractive();
+        this.arrow.on("pointerover", () => {
+            this.info.setText("Cuando hayas terminado tus compras, lanza\nla bola aquí y pasarás al siguiente nivel");
+            this.globoText.setVisible(true);
+            this.info.setVisible(true);
+        });
+
+        this.arrow.on("pointerout", () => {
+            this.info.setVisible(false);
+            this.globoText.setVisible(false);
+        });
         
 
-        //Creacion de los items de restock, junto a sus fisicas
-        this.Restock1 = this.add.image(310, 190, "Restock").setOrigin(0,0);
-        this.Restock1.setScale(0.1);
-        this.Restock1.setDepth(1);
+        //Creacion de los items de restock, junto a sus fisicas y su informacion
+        this.Restock1 = this.add.sprite(250, 190, "restock").setOrigin(0,0);
+        this.Restock1.setScale(2);
+        this.Restock1.setDepth(100);
+        this.Restock1.play("restock_cycle");
 
         this.physics.add.existing(this.Restock1);
         this.Restock1.body.setImmovable(true);
 
-        this.Restock2 = this.add.image(310, 370, "Restock").setOrigin(0,0);
-        this.Restock2.setScale(0.1);
-        this.Restock2.setDepth(1);
+        this.Restock1.setInteractive();
+        this.Restock1.on("pointerover", () => {
+            this.info.setText("Si lanzas tu bola a este objeto, los items\nque ves en la tienda se cambiarán por otros.\nAunque cuesta 1 moneda");
+            this.globoText.setVisible(true);
+            this.info.setVisible(true);
+        });
+
+        this.Restock1.on("pointerout", () => {
+            this.info.setVisible(false);
+            this.globoText.setVisible(false);
+        });
+
+        this.Restock2 = this.add.sprite(250, 365, "restock").setOrigin(0,0);
+        this.Restock2.setScale(2);
+        this.Restock2.setDepth(100);
+        this.Restock2.play("restock_cycle");
 
         this.physics.add.existing(this.Restock2);
         this.Restock2.body.setImmovable(true);
+
+        this.Restock2.setInteractive();
+        this.Restock2.on("pointerover", () => {
+            this.info.setText("Si lanzas tu bola a este objeto, los items\nque ves en la tienda se cambiarán por otros.\nAunque cuesta 1 moneda");
+            this.globoText.setVisible(true);
+            this.info.setVisible(true);
+        });
+
+        this.Restock2.on("pointerout", () => {
+            this.info.setVisible(false);
+            this.globoText.setVisible(false);
+        });
 
 
         //Creacion de la bola
@@ -154,7 +190,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.textMoney = this.add.text(20, 200, "Dinero: " + this.inventario.dinero, { font: "20px Arial", fill: "#272525" }).setOrigin(0, 0).setScrollFactor(0,0);
 
 
-        //Gestión de colisiones con los distintos items de la tienda
+        //Gestión de colisiones e información mostrada con los distintos items de la tienda
         this.physics.add.overlap(this.ball, this.Restock1, () => {
             this.randomizaTienda();
         });
@@ -171,6 +207,11 @@ export default class EscenaAlejandro extends Phaser.Scene {
                 item.body.enable = false;
                 this.updateMoney();
             }
+            else {
+                this.info.setText("No tienes dinero suficiente!!!");
+                this.globoText.setVisible(true);
+                this.info.setVisible(true);
+            }
             this.ball.reset();
         });
 
@@ -184,6 +225,11 @@ export default class EscenaAlejandro extends Phaser.Scene {
                     item.body.enable = false;
                     this.updateMoney();
                     this.mostrarInventario();
+                }
+                else {
+                    this.info.setText("No tienes dinero suficiente!!!");
+                    this.globoText.setVisible(true);
+                    this.info.setVisible(true);
                 }
             }
             else {
@@ -251,9 +297,9 @@ export default class EscenaAlejandro extends Phaser.Scene {
         }
     }
 
+    //Randomiza los items de la tienda si el jugador tiene el dinero suficiente y le resta 1 al dinero del jugador. Tambien se
+    //asegura de que el item random es distinto al anterior
     randomizaTienda(){  
-        //Randomiza los items de la tienda si el jugador tiene el dinero suficiente y le resta 1 al dinero del jugador. Tambien se
-        //asegura de que el item random es distinto al anterior
         if (this.inventario && this.inventario.checkMoney() >= 1){
             let npin = this.itemTienda1.datos.frame;
             let nbola = this.itemTienda2.datos.frame;
@@ -282,15 +328,20 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
             this.inventario.modifyMoney(-1);
             this.updateMoney();
-
-            this.ball.reset();
         }
+        else {
+            this.info.setText("No tienes dinero suficiente!!!");
+            this.globoText.setVisible(true);
+            this.info.setVisible(true);
+        }
+        this.ball.reset();
     }
 
     updateMoney(){
         this.textMoney.setText("Dinero: " + this.inventario.dinero);
     }
 
+    //muestra la información del item sobre el cual el cursor esté en un globo de texto
     mostrarInfo(item) {
         item.setInteractive();
 
@@ -315,6 +366,8 @@ export default class EscenaAlejandro extends Phaser.Scene {
     }
 
     //esta función se asegura de mostrar el inventario dependiendo de lo que tenga el jugador
+    //también hace que los items mostrados sean interactivos, si pasas el cursor por encima
+    //te dice lo que hacen además de mostrarte cómo venderlos
     mostrarInventario(){
         if(this.contenedor){
             this.contenedor.removeAll(true);

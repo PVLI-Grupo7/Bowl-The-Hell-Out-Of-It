@@ -30,7 +30,6 @@ export default class BootScene extends Phaser.Scene {
         this.load.image("Tienda","src/Game_Art/FondoTiendaTemporal.png");
 
         this.load.image("redArrow","src/Game_Art/flechaRoja.png");
-        this.load.image("Restock","src/Game_Art/Restock.jpg");
         this.load.image("enemigo", "src/Game_Art/enemigo.png");
         this.load.image("escena", "src/Game_Art/escena.png");
         this.load.image("bolo","src/Game_Art/pin.png")
@@ -39,7 +38,10 @@ export default class BootScene extends Phaser.Scene {
         this.load.image("pared_arriba", "src/Game_Art/Pared_arriba.png");
         this.load.image("pared_izq", "src/Game_Art/Pared_izquierda.png");
         this.load.image("globoText", "src/Game_Art/globoTexto.png")
-
+        this.load.spritesheet("restock", "src/Game_Art/restock.png",{
+            frameWidth: 24,
+            frameHeight: 23
+        })
 
         this.load.spritesheet("petra", "src/Game_Art/petra.png",{
             frameWidth: 32,
@@ -54,6 +56,10 @@ export default class BootScene extends Phaser.Scene {
             frameHeight: 32
         })
         this.load.spritesheet("mammon", "src/Game_Art/mammon.png",{
+            frameWidth: 32,
+            frameHeight: 32
+        })
+        this.load.spritesheet("lucifer", "src/Game_Art/lucifer.png",{
             frameWidth: 32,
             frameHeight: 32
         })
@@ -118,6 +124,18 @@ export default class BootScene extends Phaser.Scene {
             frames: this.anims.generateFrameNumbers("loro", {start: 0, end: 2}),
             frameRate: 3,
             repeat: -1
-        })
+        });
+        this.anims.create({
+            key: "lucifer_idle",
+            frames: this.anims.generateFrameNumbers("lucifer", {start: 0, end: 2}),
+            frameRate: 3,
+            repeat: -1
+        });
+        this.anims.create({
+            key: "restock_cycle",
+            frames: this.anims.generateFrameNumbers("restock", {start: 0, end: 1}),
+            frameRate: 2,
+            repeat: -1
+        });
     }
 }
