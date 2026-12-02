@@ -3,7 +3,7 @@ import Pin from "../Pin";
 //En la escena habra que hacer que al ganar y se recompense al jugador que chequee cuantos pines de diamante hay y lea cuanto valen
 export default class DiamondPin extends Pin{
     constructor(scene,x,y,texture,witdh,height){
-        super(scene, x, y, texture);
+        super(scene, x, y, texture,witdh,height,null,5);
 
         this.goldRewardCap = 4;
         this.goldReward = 0;

@@ -3,7 +3,7 @@ import Pin from "../Pin";
 //De todas formas creo que la implementacion de este seria mejor hacerla desde el sistema de puntos así que ahora mismo no puedo
 export default class MatryoshkaPin extends Pin{
     constructor(scene,x,y,texture,witdh,height){
-        super(scene, x, y, texture);
+        super(scene, x, y, texture,witdh,height,null,4);
 
         this.points = 3;
     }

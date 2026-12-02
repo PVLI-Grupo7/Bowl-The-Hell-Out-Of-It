@@ -1,8 +1,10 @@
+import { DiablilloPetreo, CuboLava,DiabloMarchito,EspirituFuego,DiabloLaura } from "../Game_Objects/Enemigos.js";
 import Player from '../Game_Objects/Player.js';
 import BowlingBall from '../Game_Objects/BowlingBall.js';
 import PinManager from '../Game_Objects/PinManager.js';
 import Inventario from '../Game_Objects/inventario.js';
 import Wall from "../Game_Objects/Wall.js"; 
+import ScoreBoard from "../Game_Objects/ScoreBoard.js";
 //Todas las Bolas{
 import CodiciaBall from '../Game_Objects/Auras/BolaCodiciosa.js';
 import EnvidiaBall from '../Game_Objects/Auras/BolaEnvidiosa.js';
@@ -22,7 +24,8 @@ export default class EscenaBatalla extends Phaser.Scene {
     }
 
     create() {
-        
+
+        this.ScoreDisplay = new ScoreBoard(this,280,70);
         //vemos si hay inventario
         if (!this.registry.has("inventario")) {
             this.registry.set("inventario", new Inventario());
@@ -42,10 +45,10 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.player.y = 100;
         this.player.setScale(3);
 
-        //texto con la puntuación
-        this.textScore = this.add.text(200, 70, "Puntos: " + this.player.score, { font: "34px Arial", fill: "#dbd3d3" });
-        this.textScore.setOrigin(0, 0);
-        this.textScore.setScrollFactor(0,0);
+
+
+
+
         
         //Variable encargada de controlar cuando resetear los pines
         this.trows = 0;
@@ -90,7 +93,7 @@ export default class EscenaBatalla extends Phaser.Scene {
             b.launch(a.body.velocity, a.body.center);
         });
 
-        this.createNewBall(); // instanciamos bola
+
 
         // añadimos controles
         this.teclaEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
@@ -105,6 +108,14 @@ export default class EscenaBatalla extends Phaser.Scene {
 
         // control del daño en tiempo real
         this.danoProcesado = 0;
+
+        this.obstaculosActivos = [];
+
+        const diablillo = new DiablilloPetreo(this, this.scale.width - 330, 130);
+        diablillo.invocaObstaculo(300, 430, 500, 430); // x e y de la primera roca - x e y de la segunda roca
+
+
+        this.createNewBall(); // instanciamos bola
     }
 
     update(time, delta) {
@@ -128,7 +139,8 @@ export default class EscenaBatalla extends Phaser.Scene {
         //this.ball = new CodiciaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new IraBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
+        //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
+        this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
 
         this.lastBall = this.ball.constructor;
 
@@ -137,9 +149,15 @@ export default class EscenaBatalla extends Phaser.Scene {
             this.physics.add.collider(this.ball, this.box.wallUp),
             this.physics.add.collider(this.ball, this.box.wallDown),
             this.physics.add.collider(this.ball, this.box.wallLeft),
-        
-            this.physics.add.collider(this.ball, this.obstaculosActivos) 
         );
+
+        this.obstacleColliders = [];
+        for (const obs of this.obstaculosActivos) 
+        {
+            if(this.ball instanceof PerezaBall) this.obstacleColliders.push(this.physics.add.overlap(this.ball, obs, (ball,obstacle) =>{ball.startGhost()}));
+            else this.obstacleColliders.push(this.physics.add.collider(this.ball, obs));
+        }
+
 
         for(let c = 0; c < this.pManager.pins.length; c++){
             this.ballColliders.push(
@@ -229,13 +247,13 @@ export default class EscenaBatalla extends Phaser.Scene {
 
     updateTrows(){
 
-        this.time.delayedCall(300, ()=>{
+        this.time.delayedCall(500, ()=>{
 
             let CurrentDownPins = this.pManager.checkDownPins();
             let pinsTrownThisLaunch = CurrentDownPins - (this.pinAmount - this.pinsUpLastTurn);
 
             if(this.lastBall === EnvidiaBall){
-                this.player.addToAcumulador(pinsTrownThisLaunch);
+                //this.player.addToAcumulador(pinsTrownThisLaunch);
                 this.hacerDanoAlEnemigo(Math.ceil(pinsTrownThisLaunch/2));
             }
 
@@ -246,33 +264,38 @@ export default class EscenaBatalla extends Phaser.Scene {
                     this.pManager.resetPins();
                     this.pinsUpLastTurn = this.pinAmount;
                 }
-                else this.trows++;
-                this.pinsUpLastTurn = this.pinAmount - CurrentDownPins;
+                else {
+                    this.trows++;
+                    this.pinsUpLastTurn = this.pinAmount - CurrentDownPins;
+                }
+                this.ScoreDisplay.NewSet(pinsTrownThisLaunch);
             } 
             else {
                 this.trows++;
                 this.pManager.resetPins();
                 this.pinsUpLastTurn = this.pinAmount;
+                this.ScoreDisplay.AddScoreToExistinSet(pinsTrownThisLaunch);
             }
+            console.debug("Pines tirados = ", pinsTrownThisLaunch);
         })       
     }
 
     actualizarPuntuacion(score, acumulador){ 
-        this.textScore.setText("Puntos: " + score)
+        // this.textScore.setText("Puntos: " + score)
 
-        const destX = 380;
-        const destY = 30;
-        const puntosGanados = this.add.text(destX, destY + 40, "+" + acumulador, { font: "34px Arial", fill: "#dbd3d3" });
-        puntosGanados.setOrigin(0, 0);
-        puntosGanados.setScrollFactor(0,0);
+        // const destX = 380;
+        // const destY = 30;
+        // const puntosGanados = this.add.text(destX, destY + 40, "+" + acumulador, { font: "34px Arial", fill: "#dbd3d3" });
+        // puntosGanados.setOrigin(0, 0);
+        // puntosGanados.setScrollFactor(0,0);
 
-        this.tweens.add({
-            targets: puntosGanados,
-            y: destY,
-            alpha: 0,
-            duration: 1400,
-            ease: "Power2"
-        });
+        // this.tweens.add({
+        //     targets: puntosGanados,
+        //     y: destY,
+        //     alpha: 0,
+        //     duration: 1400,
+        //     ease: "Power2"
+        // });
     }
 
     crearRastroBolaLujuria(position, size){
@@ -287,5 +310,15 @@ export default class EscenaBatalla extends Phaser.Scene {
                 console.debug("Tratando de bustear esta bola");
             }
         })
+    }
+
+    //Metodo creado para facilitar a la bola fantasma recuperar sus colisiones
+    reasignarColisionesObtaculosBola(){
+        this.obstacleColliders.forEach(collider => collider.destroy());
+        this.obstacleColliders = [];
+        for (const obs of this.obstaculosActivos) 
+        {
+            this.ballColliders.push(this.physics.add.collider(this.ball, obs));
+        }
     }
 }

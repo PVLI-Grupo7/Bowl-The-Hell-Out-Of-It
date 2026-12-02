@@ -5,22 +5,55 @@ export default class PerezaBall extends BowlingBall {
     constructor(scene, x, y, texture, frame, radius, collisioncheck) {
 
         super(scene, x, y, texture, frame, radius, 2 ,3 ,3);
-        this.canGoTrough = true;
 
-
-
+        this.startCounting = false;
+        this.startTime = 0;
+        this.duration = 300;
+        this.transparency = 50;
 
     }
 
     update(time,delta){
         super.update(time,delta);
+        if (!this.startCounting) return;
 
-        let futureposition = new Phaser.Math.Vector2;
-        futureposition.x = this.x + this.body.velocity.x * delta;
-        futureposition.y = this.y + this.body.velocity.y * delta;
+        if(this.startTime == 0) this.startTime = time;
 
-        if (!this.canGoTrough)return;
+        if (time - this.startTime > this.duration) this.endGhost();
 
     }
 
+
+    desvanecer() {
+        this.scene.tweens.add({
+        targets: this,
+        alpha: 0.5,
+        duration: 100, // 0.1 segundo
+        ease: "Linear"
+        });
+    }
+
+    aparecer() {
+        this.scene.tweens.add({
+        targets: this,
+        alpha: 1,
+        duration: 100, // 0.1 segundo
+        ease: "Linear"
+        });
+    }
+
+
+    startGhost(){
+        this.desvanecer();
+        this.startTime = 0;
+        this.startCounting = true;
+    }
+
+    endGhost(){
+        this.aparecer();
+        this.startCounting = false;
+        if(typeof this.scene.reasignarColisionesObtaculosBola === "function") this.sceneRef.reasignarColisionesObtaculosBola();
+        else(console.debug("A la escena le falta el metodo reasignarColisionesObtaculosBola para que la bola fantasma funcione"));
+        
+    }
 }
