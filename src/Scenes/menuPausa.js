@@ -6,13 +6,20 @@ export default class menuPausa extends Phaser.Scene {
 
     init(data) {
         this.previousScene = data.previousScene;    //necesario para guardar el nombre de la escena en la que pausamos
+        this.soloConfig = data.soloConfig || false;
     }
 
     create() {
         this.ancho = this.scale.width - this.scale.width/5
         this.alto = this.scale.height - this.scale.height/5
         this.contenedor = this.add.container(0, 0);
-        this.mostrarMenuPausa();
+        if (this.soloConfig)
+        {
+            this.mostrarConfig();
+        }
+        else{
+            this.mostrarMenuPausa;
+        }
         this.contenedor.setDepth(100);
     }
 
@@ -138,7 +145,15 @@ export default class menuPausa extends Phaser.Scene {
             padding: { x: 20, y: 10 }
         })
         volver.setInteractive({useHandCursor: true});
-        volver.on("pointerup", () => {this.mostrarMenuPausa()});
+        volver.on("pointerup", () => {
+        if (this.soloConfig) 
+            {
+            this.scene.resume(this.previousScene);
+            this.scene.stop();
+            } 
+            else this.mostrarMenuPausa();
+        
+        });
         this.contenedor.add(volver);
     }
 }
