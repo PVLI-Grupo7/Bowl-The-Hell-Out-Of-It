@@ -28,6 +28,9 @@ export default class Pin extends Phaser.GameObjects.Sprite{
         this.speedAbsorvedPercent = 0.5;
         this.hasBeenLaunched = false;
 
+        this.score = 1;
+        this.scoreAlreadyRead = false;
+
 
         //Añadidos para el sistema de puntajes
         this.points = 1; //En promedio suele ser este el puntaje que otorgan la mayoria de pines al ser derribado
@@ -37,6 +40,12 @@ export default class Pin extends Phaser.GameObjects.Sprite{
         this.initialY = y;
 
         this.player = player;
+
+        this.sceneRef = scene;
+
+
+        //Variable que anota si esta siendo en este instante perseguido por un pin misil
+        this.hasTargetStrikeAssigned = false;
     }
 
     preload(){
@@ -82,7 +91,6 @@ export default class Pin extends Phaser.GameObjects.Sprite{
             //Tumbamos el pin
             this.knockDown()
             this.hasBeenLaunched = true;
-            if (this.effectPostLaunch) this.extraEffect();
             return true;
         }
 
@@ -95,6 +103,10 @@ export default class Pin extends Phaser.GameObjects.Sprite{
 
     resetPin(){
         this.body.setEnable(false);
+
+        this.scoreAlreadyRead = false;
+
+        this.hasTargetStrikeAssigned = false;
 
         this.scene.tweens.add({
             targets: this,

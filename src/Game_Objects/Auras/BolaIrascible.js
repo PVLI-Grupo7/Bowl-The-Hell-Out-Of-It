@@ -46,21 +46,21 @@ export default class IraBall extends BowlingBall {
         });
 
         //Obstaculos pillados por la explosion
-        // for (const obstacle of Object.values(scene.obtacles)) {
+        for (const obstacle of Object.values(scene.obstaculosActivos)) {
 
-        //     //Continue permite saltarse una ejecucion del bucle for, lo vi viendo a alguien implementar algo parecido
-        //     if (!obstacle || !obstacle.active)continue;
+            //Continue permite saltarse una ejecucion del bucle for, lo vi viendo a alguien implementar algo parecido
+            if (!obstacle || !obstacle.active)continue;
 
-        //     const distance = Phaser.Math.Distance.Between(explosionX,explosionY,obstacle.x,obstacle.y);
+            const distance = Phaser.Math.Distance.Between(explosionX,explosionY,obstacle.x,obstacle.y);
 
-        //     if(distance < this.explosionRadious){
-        //         //Mire como hacer para detertar si hay una propiedad antes de chequearla
+            if(distance < this.explosionRadious){
+                //Mire como hacer para detertar si hay una propiedad antes de chequearla
 
-        //         if (obstacle.explotes === undefined || obstacle.explotes == true){
-        //             obstacle.destroy();
-        //         }
-        //     }
-        // }
+                if (obstacle.explotes === undefined || obstacle.explotes == true){
+                    obstacle.destroy();
+                }
+            }
+        }
         //Pines pillados por la explosion
 
         for(const pin of scene.pManager.pins){

@@ -137,10 +137,9 @@ export default class EscenaBatalla extends Phaser.Scene {
     createNewBall() {
         //this.ball = new NormalBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new CodiciaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new IraBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
-        this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
+        this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
+        //this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
 
         this.lastBall = this.ball.constructor;
 
@@ -155,6 +154,7 @@ export default class EscenaBatalla extends Phaser.Scene {
         for (const obs of this.obstaculosActivos) 
         {
             if(this.ball instanceof PerezaBall) this.obstacleColliders.push(this.physics.add.overlap(this.ball, obs, (ball,obstacle) =>{ball.startGhost()}));
+            else if (this.ball instanceof IraBall) this.obstacleColliders.push(this.physics.add.collider(this.ball, obs, (ball,obstacle) =>{ball.detonate()}));
             else this.obstacleColliders.push(this.physics.add.collider(this.ball, obs));
         }
 
@@ -247,36 +247,72 @@ export default class EscenaBatalla extends Phaser.Scene {
 
     updateTrows(){
 
-        this.time.delayedCall(500, ()=>{
+        this.time.delayedCall(500, () => {
 
-            let CurrentDownPins = this.pManager.checkDownPins();
-            let pinsTrownThisLaunch = CurrentDownPins - (this.pinAmount - this.pinsUpLastTurn);
+            const checkScore = (previousScore = 0, previousPins = 0) => {
 
-            if(this.lastBall === EnvidiaBall){
-                //this.player.addToAcumulador(pinsTrownThisLaunch);
-                this.hacerDanoAlEnemigo(Math.ceil(pinsTrownThisLaunch/2));
-            }
+                const result = this.pManager.checkScoreDownPins(
+                    previousScore,
+                    previousPins
+                );
 
-            if (this.trows % 2 == 0){
- 
-                if (CurrentDownPins == this.pinAmount){
-                    this.trows = this.trows + 2;
-                    this.pManager.resetPins();
-                    this.pinsUpLastTurn = this.pinAmount;
+                // Si quedan efectos pendientes, volvemos a comprobar
+                if (result.needsAnotherCheck) {
+
+                    this.time.delayedCall(100, () => {
+                        checkScore(
+                            result.score,
+                            result.pinsTrowThisTurn
+                        );
+                    });
+
+                    return;
+                }
+
+                // Ya han terminado todos los efectos especiales
+                const CurrentDownPins = this.pManager.checkDownPins();
+
+                const pinsTrownThisLaunch =
+                    CurrentDownPins - (this.pinAmount - this.pinsUpLastTurn);
+
+                if (this.lastBall === EnvidiaBall) {
+                    this.hacerDanoAlEnemigo(
+                        Math.ceil(pinsTrownThisLaunch / 2)
+                    );
+                }
+
+                if (this.trows % 2 == 0) {
+
+                    if (CurrentDownPins == this.pinAmount) {
+                        this.trows += 2;
+                        this.pManager.resetPins();
+                        this.pinsUpLastTurn = this.pinAmount;
+
+                        this.ScoreDisplay.NewSet(result.score, true);
+                    }
+                    else {
+                        this.trows++;
+                        this.pinsUpLastTurn = this.pinAmount - CurrentDownPins;
+
+                        this.ScoreDisplay.NewSet(result.score, false);
+                    }
+
                 }
                 else {
                     this.trows++;
-                    this.pinsUpLastTurn = this.pinAmount - CurrentDownPins;
+                    this.pManager.resetPins();
+                    this.pinsUpLastTurn = this.pinAmount;
+
+                    this.ScoreDisplay.AddScoreToExistinSet(
+                        result.score,
+                        CurrentDownPins == this.pinAmount
+                    );
                 }
-                this.ScoreDisplay.NewSet(pinsTrownThisLaunch);
-            } 
-            else {
-                this.trows++;
-                this.pManager.resetPins();
-                this.pinsUpLastTurn = this.pinAmount;
-                this.ScoreDisplay.AddScoreToExistinSet(pinsTrownThisLaunch);
-            }
-        })       
+            };
+
+            // Primera comprobación
+            checkScore();
+        });
     }
 
     actualizarPuntuacion(score, acumulador){ 

@@ -51,7 +51,7 @@ export default class ScoreBoard extends Phaser.GameObjects.Image{
     }
 
     //Este metodo se llama cuando la bola termina su recorrido en un nuevo set
-    NewSet(score){
+    NewSet(score,pleno){
         this.pTotal += (this.ObtenerPuntos(this.pOld));
 
         this.pOld = this.pMid;
@@ -62,7 +62,7 @@ export default class ScoreBoard extends Phaser.GameObjects.Image{
 
         this.pNew = score;
 
-        if (score == 10) this.pMulNew = 2;
+        if (pleno == true) this.pMulNew = 2;
         else this.pMulNew = 0;
 
         //Sumamos a las puntuaciones segun sus pMul osea si son plenos o semiplenos
@@ -74,10 +74,10 @@ export default class ScoreBoard extends Phaser.GameObjects.Image{
     }
 
     //Este metodo se llama en caso de que la bola derribe algun pin durante el set
-    AddScoreToExistinSet(score){
+    AddScoreToExistinSet(score,semipleno){
         this.pNew += score;
 
-        if(this.pNew != 10) this.pMulNew = 0;
+        if(semipleno != true) this.pMulNew = 0;
         else this.pMulNew = 1;
 
         if(this.pMulOld == 2) this.pOld += score;

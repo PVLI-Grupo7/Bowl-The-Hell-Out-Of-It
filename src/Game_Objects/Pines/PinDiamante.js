@@ -1,4 +1,4 @@
-import Pin from "../Pin";
+import Pin from "../Pin.js";
 //Este pin te da oro al terminar el encuentro, cada vez que lo derribes su oro otorgado aumenta
 //En la escena habra que hacer que al ganar y se recompense al jugador que chequee cuantos pines de diamante hay y lea cuanto valen
 export default class DiamondPin extends Pin{

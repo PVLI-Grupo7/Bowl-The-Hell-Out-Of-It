@@ -1,4 +1,4 @@
-import Pin from "../Pin";
+import Pin from "../Pin.js";
 //Este pin simplemente aumenta su puntuacion cada vez que es derribado
 export default class ClonePin extends Pin{
     constructor(scene,x,y,texture,witdh,height){
@@ -7,6 +7,6 @@ export default class ClonePin extends Pin{
     }
 
     extraEffect(){
-        this.points++;
+        this.score++;
     }
 }
