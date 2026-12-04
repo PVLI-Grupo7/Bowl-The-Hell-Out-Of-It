@@ -76,7 +76,11 @@ export default class Inventario{
     resetInventoryGame(){
         this.dinero = 0;
         this.items.forEach(item => {
-            item.destroy();
+            this.removeItem(item);
+        });
+
+        this.invPines.forEach(item =>{
+            this.removeItem(this.invPines);
         });
         this.items.length = 0;
     }
