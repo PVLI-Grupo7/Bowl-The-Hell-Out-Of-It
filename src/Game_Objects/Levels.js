@@ -52,13 +52,13 @@ const Levels = [
     // NIVEL 5 boss
     {
         fases: [
-            { score: 3, lives: 4 },
-            { score: 4, lives: 4 },
-            { score: 50, lives: 4 }
+            { score: 3,  lives: 4, pista: "normal" },
+            { score: 4,  lives: 4, pista: "serpiente" },
+            { score: 50, lives: 4}
         ],
         enemigos: [
-            { tipo: "DiablilloPetreo", obstaculo: [300, 430, 500, 430, 15], pista : "normal" },
-            { tipo: "DiabloLaura", obstaculo: [400, 460], pista : "serpiente" },
+            { tipo: "DiablilloPetreo", obstaculo: [300, 430, 500, 430, 15]},
+            { tipo: "DiabloLaura", obstaculo: [400, 460]},
             { tipo: "CuboLava", obstaculo: [400, 520] }
         ]
     }
