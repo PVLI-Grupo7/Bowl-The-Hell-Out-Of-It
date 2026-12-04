@@ -1,8 +1,8 @@
 // importamos los cuatro tipos de obstaculos que pueden invocar los enemigos
 import { Roca, Magma, ArenaAlmas, VacioAura } from "./Obstaculos.js";
 
-// clase base para todos los enemigos (hereda de Image de Phaser para dibujarse en pantalla)
-export class Enemigo extends Phaser.GameObjects.Image {
+// clase base para todos los enemigos (hereda de Sprite de Phaser para que funcionen las animaciones)
+export class Enemigo extends Phaser.GameObjects.Sprite {
     constructor(scene, x, y, texture, w, h, nombre = "Enemigo") {
         super(scene, x, y, texture);
 
@@ -37,7 +37,8 @@ export class Enemigo extends Phaser.GameObjects.Image {
 // invoca dos rocas en la pista
 export class DiablilloPetreo extends Enemigo {
     constructor(scene, x, y) {
-        super(scene, x, y, "enemigo", 60, 60, "Diablillo de pacotilla pétreo");
+        super(scene, x, y, "diablilloPacotilla", 96, 96, "Diablillo de pacotilla pétreo");
+        this.play("diablilloPacotilla");
         this.puntaje = 100;
         this.recompensaAzufre = 1;
     }
@@ -53,8 +54,8 @@ export class DiablilloPetreo extends Enemigo {
 // invoca un obstaculo de magma que quema puntos de bolos
 export class CuboLava extends Enemigo {
     constructor(scene, x, y) {
-        super(scene, x, y, "enemigo", 50, 50, "Cubo de lava");
-        this.setTint(0xff4500); // naranja
+        super(scene, x, y, "cuboLava", 100, 100, "Cubo de lava");
+        this.play("cuboLava");
         this.puntaje = 150;
         this.recompensaAzufre = 1;
     }
@@ -69,8 +70,8 @@ export class CuboLava extends Enemigo {
 // enemigo de arena: invoca arena de almas que frena la bola
 export class DiabloMarchito extends Enemigo {
     constructor(scene, x, y) {
-        super(scene, x, y, "enemigo", 40, 40, "Diablo marchito");
-        this.setTint(0xc2b280); // tono arena
+        super(scene, x, y, "diabloMarchito", 80, 80, "Diablo marchito");
+        this.play("diabloMarchito");
         this.puntaje = 200;
         this.recompensaAzufre = 2;
     }
@@ -95,8 +96,8 @@ export class EspirituFuego extends Enemigo {
 // invoca un vacio de aura que quita el aura a la siguiente bola
 export class DiabloLaura extends Enemigo {
     constructor(scene, x, y) {
-        super(scene, x, y, "enemigo", 60, 60, "Diablo Laura");
-        this.setTint(0x9d4edd); // tono morado
+        super(scene, x, y, "diabloLaura", 120, 120, "Diablo Laura");
+        this.play("diabloLaura");
         this.puntaje = 300;
         this.recompensaAzufre = 3;
     }

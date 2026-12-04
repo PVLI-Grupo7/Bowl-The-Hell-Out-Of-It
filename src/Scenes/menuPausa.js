@@ -18,7 +18,7 @@ export default class menuPausa extends Phaser.Scene {
             this.mostrarConfig();
         }
         else{
-            this.mostrarMenuPausa;
+            this.mostrarMenuPausa();
         }
         this.contenedor.setDepth(100);
     }

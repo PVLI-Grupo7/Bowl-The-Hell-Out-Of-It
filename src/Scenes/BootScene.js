@@ -104,6 +104,22 @@ export default class BootScene extends Phaser.Scene {
             frameWidth: 32,
             frameHeight: 32
         });
+        this.load.spritesheet("diabloLaura", "src/Game_Art/Enemigos/DiabloLaura.png", {
+        frameWidth: 32,
+        frameHeight: 32
+        });
+        this.load.spritesheet("diabloMarchito", "src/Game_Art/Enemigos/diabloMarchito.png", {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+        this.load.spritesheet("cuboLava", "src/Game_Art/Enemigos/cuboLava.png", {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+        this.load.spritesheet("diablilloPacotilla", "src/Game_Art/Enemigos/diablilloPacotilla.png", {
+            frameWidth: 32,
+            frameHeight: 32
+        });
     }
 
     create() {
@@ -155,6 +171,9 @@ export default class BootScene extends Phaser.Scene {
             frameRate: 2,
             repeat: -1
         });
+
+        // animaciones obstaculos
+
         this.anims.create({
             key: "magma",
             frames: this.anims.generateFrameNumbers("magma", { start: 0, end: 3 }),
@@ -171,6 +190,36 @@ export default class BootScene extends Phaser.Scene {
             key: "vacioAura",
             frames: this.anims.generateFrameNumbers("vacioAura", { start: 0, end: 3 }),
             frameRate: 6,
+            repeat: -1
+        });
+
+        //animaciones enemigos
+        
+        this.anims.create({
+            key: "diabloLaura",
+            frames: this.anims.generateFrameNumbers("diabloLaura", { start: 0, end: 13 }),
+            frameRate: 2,
+            repeat: -1
+        });
+
+        this.anims.create({
+            key: "diabloMarchito",
+            frames: this.anims.generateFrameNumbers("diabloMarchito", { start: 0, end: 7 }),
+            frameRate: 2,
+            repeat: -1
+        });
+
+        this.anims.create({
+            key: "cuboLava",
+            frames: this.anims.generateFrameNumbers("cuboLava", { start: 0, end: 10 }),
+            frameRate: 2,
+            repeat: -1
+        });
+
+        this.anims.create({
+            key: "diablilloPacotilla",
+            frames: this.anims.generateFrameNumbers("diablilloPacotilla", { start: 0, end: 14 }),
+            frameRate: 2,
             repeat: -1
         });
     }
