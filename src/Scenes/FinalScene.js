@@ -74,13 +74,9 @@ export default class FinalScene extends Phaser.Scene {
         this.textBalls = this.add.text(this.scale.width/ 2 - 210, 170, "Bolas: " + this.ballsLeft, {
             font: "30px Arial",
             color: "rgb(231, 231, 231)"});
-        // pista, obstáculos, pin manager y logica bola (de escena adan, hasta la linea 151)
-        this.box = {};
-        this.box.wallUp = new Wall(this, this.scale.width/2, 300, "Wall_Prototype", this.scale.width, 30);
-        this.box.wallDown = new Wall(this, this.scale.width/2, 580, "Wall_Prototype", this.scale.width, 30);
-        this.box.wallLeft = new Wall(this, 20, 440, "Wall_Prototype", 30, this.scale.height/2);
-
         
+        // pista, obstáculos, pin manager y logica bola (de escena adan, hasta la linea 151)
+        this.createNewPista("normal");
         this.pManager = new PinManager(this, 650, 450, 40, this.player, "Pin_Sprite");
 
         //Variables que recuerdan cuantos pines hay y cuantos pines habia de pie en la ultima tirada
@@ -88,19 +84,16 @@ export default class FinalScene extends Phaser.Scene {
         this.pinsUpLastTurn = this.pinAmount;
 
         //Añadimos colisiones
-        for(let c = 0; c < this.pManager.pins.length; c++){
-
-            this.physics.add.collider(this.pManager.pins[c], this.box.wallUp);
-            this.physics.add.collider(this.pManager.pins[c], this.box.wallDown);
-            this.physics.add.collider(this.pManager.pins[c], this.box.wallLeft);
+        this.pinWallColliders = [];
+        for (const pared of this.walls) {
+            this.pinWallColliders.push(this.physics.add.collider(this.pManager.pins, pared));
         }
+
         //Para que colisionen entre ellos
         this.physics.add.overlap(this.pManager.pins, this.pManager.pins, (a, b) => {
             a.launch(b.body.velocity, b.body.center)
             b.launch(a.body.velocity, a.body.center);
         });
-
-
 
         // añadimos controles
         this.teclaEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
@@ -118,13 +111,13 @@ export default class FinalScene extends Phaser.Scene {
         // Reduccion Piedras Goliath - Si no es goliath siguen igual
         const reduccion = this.gM.getPasiva("reduccionPiedras");
 
-        const diablillo = new DiablilloPetreo(this, this.scale.width - 330, 130);
-        diablillo.invocaObstaculo(300, 430, 500, 430, 15 * (1 - reduccion)); // x e y de la primera roca - x e y de la segunda roca
+        // const diablillo = new DiablilloPetreo(this, this.scale.width - 330, 130);
+        // diablillo.invocaObstaculo(300, 430, 500, 430, 15 * (1 - reduccion)); // x e y de la primera roca - x e y de la segunda roca
 
-        const diabloLaura = new DiabloLaura(this, this.scale.width - 180, 130);
-        diabloLaura.invocaObstaculo(400, 460); // Revisar
-        const cubo = new CuboLava(this, this.scale.width - 80, 130);
-        cubo.invocaObstaculo(400, 520);
+        // const diabloLaura = new DiabloLaura(this, this.scale.width - 180, 130);
+        // diabloLaura.invocaObstaculo(400, 460); // Revisar
+        // const cubo = new CuboLava(this, this.scale.width - 80, 130);
+        // cubo.invocaObstaculo(400, 520);
 
         //Para saber que clase es la primera bola, y asi llamar a su constructor
         this.ballsClasses = { NormalBall, GulaBall, CodiciaBall, IraBall };
@@ -150,29 +143,65 @@ export default class FinalScene extends Phaser.Scene {
         }
     }
 
+    //Creacion de la pista
+    createNewPista(name){
+        this.walls = [];
+        for(const p of Pistas[name](this.scale.width, this.scale.height)){
+            if (p.y1 === p.y2 || p.x1 === p.x2) this.crearParedRecta(p);
+            else this.crearParedDiagonal(p);
+        }
+    }
+
+    crearParedRecta(p){
+        const x = (p.x1 + p.x2) / 2;
+        const y = (p.y1 + p.y2) / 2;
+        const w = Math.max(Math.abs(p.x2 - p.x1), 30);
+        const h = Math.max(Math.abs(p.y2 - p.y1), 30);
+        this.walls.push(new Wall(this, x, y, "Wall_Prototype", w, h));
+    }
+
+    // la dieagonal es una fila de circulos estaticos pegados
+    crearParedDiagonal(p){
+        const radio = 15;
+        const dist = Phaser.Math.Distance.Between(p.x1, p.y1, p.x2, p.y2);
+        const n = Math.ceil(dist / radio);
+
+        for (let i = 0; i <= n; i++) {
+            const x = Phaser.Math.Linear(p.x1, p.x2, i / n);
+            const y = Phaser.Math.Linear(p.y1, p.y2, i / n);
+
+            const circulo = this.add.circle(x, y, radio, 0x883311);
+            this.physics.add.existing(circulo, true);  
+            this.walls.push(circulo);
+        }
+    }
+
+    //Para destruir la anterior y construir la nueva
+    changePista(name){
+
+        for (const pared of this.walls)
+            pared.destroy();
+
+        this.createNewPista(name);
+    }
+
     //logica bola
     createNewBall() {
-        //this.ball = new NormalBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        //this.ball = new CodiciaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        //this.ball = new IraBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
-        //this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
+        //Elegimos la clase de la bola, depende del personaje
         let BallClass;
         if(this.firstBall){
             this.firstBall = false;
             BallClass = this.ballsClasses[this.gM.getBolaInicial()]
         }
         else BallClass = NormalBall;
+
         this.ball = new BallClass(this, 100, 450, "Ball", Phaser.Math.Between(0,15), 50, 2, 100);
         this.lastBall = this.ball.constructor;
 
         this.ballColliders = [];
-        this.ballColliders.push(
-            this.physics.add.collider(this.ball, this.box.wallUp),
-            this.physics.add.collider(this.ball, this.box.wallDown),
-            this.physics.add.collider(this.ball, this.box.wallLeft),
-        );
+        for (const pared of this.walls) {
+            this.ballColliders.push(this.physics.add.collider(this.ball, pared));
+        }
 
         //Inmunidad de Azazel - Si es el primer lanzamiento del set y si es azazel
         const inmuneMagma = this.gM.getPasiva("primeraBolaInmuneMagma") > 0 && this.throws % 2 === 0;
@@ -409,9 +438,12 @@ export default class FinalScene extends Phaser.Scene {
 
     siguienteFase(){
         this.faseActual++;
-        const fase = this.fases[this.faseActual];
 
-        // El marcador sigue acumulando, así que la meta se cuenta desde lo que ya llevamos
+        const fase = this.fases[this.faseActual];
+        //Cambiamos a la nueva pista
+        this.changePista(fase.pista);
+
+        // El marcador sigue acumulando, así que la meta se cuenta de lo que ya llevamos
         this.metaScore = this.getTotalScore() + fase.score;
         this.textEnemiesHealth.setText("Vida enemigo 1: " + fase.score);
         this.textEnemiesHealth.setColor("rgb(231, 231, 231)");

@@ -27,10 +27,18 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.tienda.setDisplaySize(this.scale.width,this.scale.height);
         this.tienda.setDepth(0);
 
+        this.probExtra = {
+            Pmis: this.gM.getPasiva("extraPinMisil"),
+            Pdia: this.gM.getPasiva("extraPinDiamante"),
+            Bgul: this.gM.getPasiva("extraBolaGulosa"),
+            Bira: this.gM.getPasiva("extraBolaIra"),
+            Bluj: this.gM.getPasiva("extraBolaLujuria")
+        };
 
         //Creacion de los items de tienda (primero necesito las texturas)
         //pin
-        this.pinTienda = listaPin[Phaser.Math.Between(1, listaPin.length - 1)];
+        this.pinTienda = {...this.elegirItemProb(listaPin)};
+        this.pinTienda.precio = this.calculatePrice();
         this.itemTienda1 = new ItemTienda(this, 690, 188, "Pin_Sprite");
         this.itemTienda1.setFrame(this.pinTienda.frame);
         this.itemTienda1.datos = this.pinTienda;
@@ -40,7 +48,8 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
         
         //bola
-        this.bolaTienda = listaBolo[Phaser.Math.Between(1, listaBolo.length - 1)];
+        this.bolaTienda = {...this.elegirItemProb(listaBolo)};
+        this.bolaTienda.precio = this.calculatePrice();
         this.itemTienda2 = new ItemTienda(this, 680, 348, "Aura");
         this.itemTienda2.setFrame(this.bolaTienda.frame);
         this.itemTienda2.datos = this.bolaTienda;
@@ -203,7 +212,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.physics.add.overlap(this.ball, this.itemTienda1, (ball, item) => {
             //solo lo compra si el item no está en el inventario
             if (!this.inventario.hasItem(item.datos.id)){
-                if (this.inventario.checkMoney() >= 4){
+                if (this.inventario.checkMoney() >= item.datos.precio){
                     item.comprarItem();
                     item.setVisible(false);
                     item.body.enable = false;
@@ -227,7 +236,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         //item de bola
         this.physics.add.overlap(this.ball, this.itemTienda2, (ball, item) => {
             if (this.inventario.items.length != this.inventarioMax){
-                if (this.inventario.checkMoney() >= 4){
+                if (this.inventario.checkMoney() >= item.datos.precio){
                     item.comprarItem();
                     item.setVisible(false);
                     item.body.enable = false;
@@ -312,12 +321,15 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
             //asi lo que saco es una copia del item del listado, no una referencia a este
             do {
-                npin = {...listaPin[Phaser.Math.Between(1, listaPin.length - 1)]};
+                npin = {...this.elegirItemProb(listaPin)};
             } while(npin.frame == this.itemTienda1.datos.frame);
 
             do {
-                nbola = { ...listaBolo[Phaser.Math.Between(1, listaBolo.length - 1)] };
+                nbola = { ...this.elegirItemProb(listaBolo)};
             } while(nbola.frame == this.itemTienda2.datos.frame);
+
+            npin.precio = this.calculatePrice();
+            nbola.precio = this.calculatePrice();
             
             let framePin = this.textures.get("Pin_Sprite").get(npin.frame)
             let frameBolo = this.textures.get("Aura").get(nbola.frame)
@@ -354,7 +366,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         item.setInteractive();
 
         item.on("pointerover", () => {
-            this.info.setText(item.datos.info);
+            this.info.setText(item.datos.info + "\nPrecio: " + item.datos.precio + " monedas");
             this.globoText.setVisible(true);
             this.info.setVisible(true);
         });
@@ -432,5 +444,22 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.globoText.setVisible(false);
 
         this.mostrarInventario();
+    }
+
+    //Para variar las probabiladades segun las pasivas
+    elegirItemProb(lista){
+        const bolsa = [];
+        for (let i = 1; i < lista.length; i++) {  
+            //Si esta en la tabla sino 0
+            const prob = this.probExtra[lista[i].id] || 0;
+            const copias = Math.round(3 * (1 + prob));
+            for (let c = 0; c < copias; c++) bolsa.push(lista[i]);
+        }
+        return Phaser.Utils.Array.GetRandom(bolsa);
+    }
+
+    //Si el personaje es Mammon tiene 50 % en la tienda
+    calculatePrice(){
+        return Math.random() < this.gM.getPasiva("probRebaja") ? 2 : 4;
     }
 }
