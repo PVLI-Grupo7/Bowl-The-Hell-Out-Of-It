@@ -26,7 +26,7 @@ export default class PinManager {
             const startY = y - (pinsInRow - 1) * spacing / 2;
 
             for(let i = 0; i < pinsInRow; i++){
-                const pin = new RocketPin(scene, rowX, startY + i * spacing, texture, 30, 75, player, 2);
+                const pin = new CommonPin(scene, rowX, startY + i * spacing, texture, 30, 75, player, 2);
                 this.pins.push(pin);
             }
         }
@@ -74,11 +74,13 @@ export default class PinManager {
 
             //Leemos la puntacion de los pines y los marcamos como leidos, además llamamos a los efectos de los pines
             if (pin.hasBeenLaunched && pin.scoreAlreadyRead == false) {
-                score += pin.score;
-
-                //Esto es solo para los pines Matriosca y se resta uno ya que el efecto de este pin cuenta los demas pines tirados menos si mismo
-                if (pin instanceof MatryoshkaPin) score += pin.returnExtraScore(pinsTrown -1)
-
+                
+                if(!pin.burned){
+                    score += pin.score;
+    
+                    //Esto es solo para los pines Matriosca y se resta uno ya que el efecto de este pin cuenta los demas pines tirados menos si mismo
+                    if (pin instanceof MatryoshkaPin) score += pin.returnExtraScore(pinsTrown -1)
+                }    
 
                 pin.scoreAlreadyRead = true;
 

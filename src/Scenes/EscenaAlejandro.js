@@ -20,6 +20,8 @@ export default class EscenaAlejandro extends Phaser.Scene {
     }
 
     create(){
+        this.gM = this.registry.get("gameManager");
+
         //Imagen de fondo de la tiena
         this.tienda = this.add.image(0, 0, "Tienda").setOrigin(0,0);
         this.tienda.setDisplaySize(this.scale.width,this.scale.height);
@@ -156,16 +158,13 @@ export default class EscenaAlejandro extends Phaser.Scene {
         }
         this.inventario = this.registry.get("inventario");
 
-        const personaje = this.registry.get("gameManager").pj;
+        const personaje = this.gM.pj;
 
-        if (!this.registry.has("player")){
-            this.registry.set("player", new Player(this, 60, 300, personaje, this.inventario, 
-            (nuevaPuntuacion, inutil) => {this.textoInnecesario.setText("Puntos: " + nuevaPuntuacion)}))
-        }
-        this.player = this.registry.get("player");
-        this.player.x = 60;
-        this.player.y = 300;
+        this.player = new Player(this, 60, 300, personaje, this.inventario, () => {});
         this.player.setScale(3);
+
+        //Pasiva Petra -- Si no es ella no hay reroll gratis
+        this.rerollsGratis = this.gM.getPasiva("rerollGratis");
 
         this.inventarioMax = 6 //(esto es temporal, ya que los personajes no están hechos)
 
@@ -257,7 +256,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.physics.add.existing(this.arrow);
         this.arrow.body.setImmovable(true);
         this.physics.add.collider(this.ball, this.arrow, ()=> {
-            this.scene.start("EscenaBatalla");
+            this.scene.start("FinalScene");
         });
 
 
@@ -307,7 +306,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
     //Randomiza los items de la tienda si el jugador tiene el dinero suficiente y le resta 1 al dinero del jugador. Tambien se
     //asegura de que el item random es distinto al anterior
     randomizaTienda(){  
-        if (this.inventario && this.inventario.checkMoney() >= 1){
+        if (this.inventario && (this.inventario.checkMoney() >= 1 || this.rerollsGratis > 0)){
             let npin = this.itemTienda1.datos.frame;
             let nbola = this.itemTienda2.datos.frame;
 
@@ -333,7 +332,9 @@ export default class EscenaAlejandro extends Phaser.Scene {
             this.itemTienda2.setVisible(true);
             this.itemTienda2.datos = nbola;
 
-            this.inventario.modifyMoney(-1);
+            if(this.rerollsGratis > 0) this.rerollsGratis--;
+            else this.inventario.modifyMoney(-1);
+
             this.updateMoney();
         }
         else {
@@ -369,7 +370,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
             return;
         }
         this.ball.update(time,delta);
-        if((this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0)))this.ball.reset();
+        if((this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0)))this.ball.reset();
     }
 
     //esta función se asegura de mostrar el inventario dependiendo de lo que tenga el jugador

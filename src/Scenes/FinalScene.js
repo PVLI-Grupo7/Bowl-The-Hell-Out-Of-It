@@ -5,7 +5,8 @@ import PinManager from '../Game_Objects/PinManager.js';
 import Inventario from '../Game_Objects/inventario.js';
 import Wall from "../Game_Objects/Wall.js"; 
 import ScoreBoard from "../Game_Objects/ScoreBoard.js";
-import Levels from "../Game_Objects/Levels.js";
+import Levels, {Pistas} from "../Game_Objects/Levels.js";
+import { Roca, Magma} from "../Game_Objects/Obstaculos.js";
 //Todas las Bolas{
 import CodiciaBall from '../Game_Objects/Auras/BolaCodiciosa.js';
 import EnvidiaBall from '../Game_Objects/Auras/BolaEnvidiosa.js';
@@ -25,38 +26,54 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     create() {
+        
+        this.gM = this.registry.get("gameManager");
 
-        this.ScoreDisplay = new ScoreBoard(this,280,70);
         //vemos si hay inventario
         if (!this.registry.has("inventario")) {
             this.registry.set("inventario", new Inventario());
         }
         this.inventario = this.registry.get("inventario");
-
-        const personaje = this.registry.get("gameManager").pj;
-        this.player = new Player(this, 100, 100, personaje, this.inventario, 
-            (score, acumulador = 0) => this.actualizarPuntuacion(score, acumulador));
-
-        this.player.setScale(3);
         
+        const personaje = this.gM.pj;
+        this.player = new Player(this, 100, 100, personaje, this.inventario, 
+            (score, acumulador = 0) => this.updateScore());   
+        this.player.setScale(3);
+            
+        this.ScoreDisplay = new ScoreBoard(this,280,70);
         //Variable encargada de controlar cuando resetear los pines
-        this.trows = 0;
-
+        this.throws = 0;
+        this.resolviendo = false;
+        //Para detectar si es la primera bola del turno
+        this.firstBall = true;
         //Variable que recuerda cual fue el tipo de la ultima bola tirada;
         this.lastBall = null;
 
         //Variable donde guardamos los segementos del rastro producido por instancias de la bola Lujuriosa
         this.rastroList = [];
 
-        this.lvlData = Levels[this.registry.get("level")];
+        this.level = Levels;
+        this.lvlData = this.level[this.registry.get("level")];
         this.metaScore = this.lvlData.score;
+        this.ballsLeft = this.lvlData.lives;
+        //Si el nivel tiene fases(solo el nivel del boss)
+        this.fases = this.lvlData.fases || null;
+        this.faseActual = 0;
+        if(this.fases){
+            this.metaScore = this.fases[0].score;
+            this.ballsLeft = this.fases[0].lives;
+        }
+
         //Para saber si ha pasado el nivel
         this.firstTime = true;
 
-        this.textoVida = this.add.text(this.scale.width - 300, 10, "Vida enemigo 1: " + this.metaScore, {
+        this.textEnemiesHealth = this.add.text(this.scale.width - 300, 10, "Vida enemigo 1: " + this.metaScore, {
             font: "30px Arial",
             color: "rgb(231, 231, 231)"});
-
+        
+        this.textBalls = this.add.text(this.scale.width/ 2 - 210, 170, "Bolas: " + this.ballsLeft, {
+            font: "30px Arial",
+            color: "rgb(231, 231, 231)"});
         // pista, obstáculos, pin manager y logica bola (de escena adan, hasta la linea 151)
         this.box = {};
         this.box.wallUp = new Wall(this, this.scale.width/2, 300, "Wall_Prototype", this.scale.width, 30);
@@ -97,27 +114,37 @@ export default class FinalScene extends Phaser.Scene {
         this.input.keyboard.on("keydown-R", this.resetBall, this);
 
         this.obstaculosActivos = [];
+        
+        // Reduccion Piedras Goliath - Si no es goliath siguen igual
+        const reduccion = this.gM.getPasiva("reduccionPiedras");
 
         const diablillo = new DiablilloPetreo(this, this.scale.width - 330, 130);
-        diablillo.invocaObstaculo(300, 430, 500, 430); // x e y de la primera roca - x e y de la segunda roca
+        diablillo.invocaObstaculo(300, 430, 500, 430, 15 * (1 - reduccion)); // x e y de la primera roca - x e y de la segunda roca
 
         const diabloLaura = new DiabloLaura(this, this.scale.width - 180, 130);
         diabloLaura.invocaObstaculo(400, 460); // Revisar
+        const cubo = new CuboLava(this, this.scale.width - 80, 130);
+        cubo.invocaObstaculo(400, 520);
 
-
+        //Para saber que clase es la primera bola, y asi llamar a su constructor
+        this.ballsClasses = { NormalBall, GulaBall, CodiciaBall, IraBall };
         this.createNewBall(); // instanciamos bola
     }
 
     update(time, delta) {
-        if (!this.ball) this.createNewBall();
+        if (!this.ball){
+            if(!this.resolviendo && this.firstTime)  
+                this.createNewBall();
+            return;
+        }
         
         this.ball.update(time, delta);
 
         
-        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
+        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
             
-            if (this.ball.hasAlreadyBeenTrown) {
-                this.finalizarTurno();
+            if (this.ball.hasAlreadyBeenThrown) {
+                this.endTurn();
             }
             this.killBall();
         }
@@ -130,8 +157,14 @@ export default class FinalScene extends Phaser.Scene {
         //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new IraBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
-        this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-
+        //this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
+        let BallClass;
+        if(this.firstBall){
+            this.firstBall = false;
+            BallClass = this.ballsClasses[this.gM.getBolaInicial()]
+        }
+        else BallClass = NormalBall;
+        this.ball = new BallClass(this, 100, 450, "Ball", Phaser.Math.Between(0,15), 50, 2, 100);
         this.lastBall = this.ball.constructor;
 
         this.ballColliders = [];
@@ -141,11 +174,22 @@ export default class FinalScene extends Phaser.Scene {
             this.physics.add.collider(this.ball, this.box.wallLeft),
         );
 
+        //Inmunidad de Azazel - Si es el primer lanzamiento del set y si es azazel
+        const inmuneMagma = this.gM.getPasiva("primeraBolaInmuneMagma") > 0 && this.throws % 2 === 0;
+    
         this.obstacleColliders = [];
         for (const obs of this.obstaculosActivos) 
         {
-            if(this.ball instanceof PerezaBall) this.obstacleColliders.push(this.physics.add.overlap(this.ball, obs, (ball,obstacle) =>{ball.startGhost()}));
-            else this.obstacleColliders.push(this.physics.add.collider(this.ball, obs));
+            if(!obs.active) continue;
+
+            if (inmuneMagma && obs instanceof Magma) continue;
+
+            if(this.ball instanceof PerezaBall && obs instanceof Roca) 
+                this.obstacleColliders.push(this.physics.add.overlap(this.ball, obs, (ball,obstacle) =>{ball.startGhost()}));
+            else if(this.ball instanceof IraBall && obs instanceof Roca)
+                this.obstacleColliders.push(this.physics.add.collider(this.ball, obs, (ball,obstacle) =>{ball.detonate()}));
+            else    
+                this.obstacleColliders.push(obs.conectaConBola(this.ball))
         }
 
 
@@ -153,7 +197,15 @@ export default class FinalScene extends Phaser.Scene {
             this.ballColliders.push(
                 this.physics.add.overlap(this.ball, this.pManager.pins[c], (ball, pin) => {
                     if (this.ball instanceof IraBall) this.ball.detonate(this.pManager.pins[c]);
-                    else if (pin.launch(ball.body.velocity, ball.body.center))ball.body.velocity.scale(0.8);
+                    else if (pin.launch(ball.body.velocity, ball.body.center)){
+                        ball.body.velocity.scale(0.8);
+
+                        // Si la bola viene quemada por el magma este bolo no puntúa
+                        if (ball.bolosIncineradosPendientes > 0) {
+                            ball.bolosIncineradosPendientes--;
+                            pin.burned = true;
+                        }
+                    }
                 })
             );
         }
@@ -161,11 +213,11 @@ export default class FinalScene extends Phaser.Scene {
         for(let c = 0; c < this.rastroList.length; c++){
             this.ballColliders.push(
                 this.physics.add.overlap(this.ball, this.rastroList[c], (ball,puddle) => {
-                    if (!ball.hasAlreadyBeenTrown) return;
+                    if (!ball.hasAlreadyBeenThrown) return;
 
-                    if(puddle.lastBallBoosted == this.trows) return;
+                    if(puddle.lastBallBoosted == this.throws) return;
                     else{
-                        puddle.lastBallBoosted = this.trows;
+                        puddle.lastBallBoosted = this.throws;
                         ball.speedUp(1.1);
                         console.debug("Tratando de bustear esta bola");
                     }
@@ -179,16 +231,18 @@ export default class FinalScene extends Phaser.Scene {
             this.ball.body.enable = false;
             this.ballColliders.forEach(collider => collider.destroy());
             this.ballColliders = [];
+            this.obstacleColliders.forEach(collider => collider.destroy());
+            this.obstacleColliders = [];
             this.ball.destroy();
             this.ball = null;
         }
     }
 
     resetBall(){
-        if(!this.ball) return;
+        if(!this.ball)return;
 
-        if(this.ball.hasAlreadyBeenTrown) {
-            this.finalizarTurno(); 
+        if(this.ball.hasAlreadyBeenThrown) {
+            this.endTurn(); 
             this.killBall();
         }
         else {
@@ -196,68 +250,121 @@ export default class FinalScene extends Phaser.Scene {
         }
     }
 
-    finalizarTurno() {
+    endTurn() {
         this.player.bolasLanzadas(); 
-
-        this.updateTrows();
+        this.ballsLeft--;
+        this.textBalls.setText("Bolas: " + this.ballsLeft);
+        this.resolviendo = true;
+        this.updateThrows();
     }
 
-    updateTrows(){
+    updateThrows(){
+        const thrownBall = this.lastBall;
 
-        this.time.delayedCall(500, ()=>{
+        this.time.delayedCall(500, () => {
 
-            let CurrentDownPins = this.pManager.checkDownPins();
-            let pinsTrownThisLaunch = CurrentDownPins - (this.pinAmount - this.pinsUpLastTurn);
+            const checkScore = (previousScore = 0, previousPins = 0) => {
 
-            if(this.lastBall === EnvidiaBall){
-                //this.player.addToAcumulador(pinsTrownThisLaunch);
-            }
+                const result = this.pManager.checkScoreDownPins(
+                    previousScore, previousPins
+                );
 
-            if (this.trows % 2 == 0){
- 
-                if (CurrentDownPins == this.pinAmount){
-                    this.trows = this.trows + 2;
-                    this.pManager.resetPins();
-                    this.pinsUpLastTurn = this.pinAmount;
+                // Si quedan efectos pendientes (un misil volando, por ejemplo), volvemos a comprobar
+                if (result.needsAnotherCheck) {
+
+                    this.time.delayedCall(100, () => {
+                        checkScore(
+                            result.score,
+                            result.pinsTrowThisTurn
+                        );
+                    });
+
+                    return;
+                }
+
+                // Ya han terminado todos los efectos especiales
+                const currentDownPins = this.pManager.checkDownPins();
+
+                const pinsThrownThisLaunch =
+                    currentDownPins - (this.pinAmount - this.pinsUpLastTurn);
+
+                //Bola envidiosa: la mitad de los pines (redondeando hacia arriba) se resta a la meta del nivel
+                if (thrownBall === EnvidiaBall) {
+                    this.metaScore = Math.max(0, this.metaScore - Math.ceil(pinsThrownThisLaunch / 2));
+                }
+
+                if (this.throws % 2 == 0) {
+
+                    if (currentDownPins == this.pinAmount) {
+                        this.throws += 2;
+                        this.pManager.resetPins();
+                        this.pinsUpLastTurn = this.pinAmount;
+
+                        this.ScoreDisplay.NewSet(result.score, true);
+                    }
+                    else {
+                        this.throws++;
+                        this.pinsUpLastTurn = this.pinAmount - currentDownPins;
+
+                        this.ScoreDisplay.NewSet(result.score, false);
+                    }
+
                 }
                 else {
-                    this.trows++;
-                    this.pinsUpLastTurn = this.pinAmount - CurrentDownPins;
+                    this.throws++;
+                    this.pManager.resetPins();
+                    this.pinsUpLastTurn = this.pinAmount;
+
+                    this.ScoreDisplay.AddScoreToExistinSet(
+                        result.score,
+                        currentDownPins == this.pinAmount
+                    );
                 }
-                this.ScoreDisplay.NewSet(pinsTrownThisLaunch);
-            } 
-            else {
-                this.trows++;
-                this.pManager.resetPins();
-                this.pinsUpLastTurn = this.pinAmount;
-                this.ScoreDisplay.AddScoreToExistinSet(pinsTrownThisLaunch);
-            }
-            console.debug("Pines tirados = ", pinsTrownThisLaunch);
-        })       
+
+                this.resolviendo = false;
+                //Con el marcador ya actualizado, vemos cuanto falta para la meta
+                this.updateScore();
+            };
+
+            // Primera comprobación
+            checkScore();
+        });
     }
 
-    actualizarPuntuacion(score, acumulador){ 
-        
-        const rest = Math.max(0, this.metaScore - this.player.score);
-        this.textoVida.setText("Vida enemigo 1: " + rest);
-        if (rest === 0) this.textoVida.setColor("#4ade80");
+    updateScore(){ 
+        const remaining = Math.max(0, this.metaScore - this.getTotalScore());
+        this.textEnemiesHealth.setText("Vida enemigo 1: " + remaining);
+        if (remaining === 0) this.textEnemiesHealth.setColor("#4ade80");
 
-        if(!this.firstTime) return;
-
-        if(score >= this.metaScore){
-            console.log("Nivel sueprado");
+        if (this.firstTime && remaining === 0) {
+            if (this.fases && this.faseActual < this.fases.length - 1) {
+                this.siguienteFase();
+            }
+            else {
+                this.firstTime = false;
+                this.levelPassed();
+            }
+        }
+        else if (this.firstTime && this.ballsLeft <= 0) {
             this.firstTime = false;
+            this.gameOver();
         }
     }
 
-    crearRastroBolaLujuria(position, size){
-        this.rastroList.push(new RastroLujuria(this,position.x,position.y,"ImageRastroLujuria",size,this.trows));
-        this.physics.add.overlap(this.rastroList[this.rastroList.length-1],this.ball, (puddle,ball) => {
-            if (!ball.hasAlreadyBeenTrown) return;
+    //Para contar toda la puntuacion del scoreboard
+    getTotalScore(){
+        const s = this.ScoreDisplay;
+        return s.pTotal + s.ObtenerPuntos(s.pOld) + s.ObtenerPuntos(s.pMid) + s.ObtenerPuntos(s.pNew);
+    }
 
-            if(puddle.lastBallBoosted == this.trows) return;
+    crearRastroBolaLujuria(position, size){
+        this.rastroList.push(new RastroLujuria(this,position.x,position.y,"ImageRastroLujuria",size,this.throws));
+        this.physics.add.overlap(this.rastroList[this.rastroList.length-1],this.ball, (puddle,ball) => {
+            if (!ball.hasAlreadyBeenThrown) return;
+
+            if(puddle.lastBallBoosted == this.throws) return;
             else{
-                puddle.lastBallBoosted = this.trows;
+                puddle.lastBallBoosted = this.throws;
                 ball.speedUp(1.5);
                 console.debug("Tratando de bustear esta bola");
             }
@@ -270,7 +377,57 @@ export default class FinalScene extends Phaser.Scene {
         this.obstacleColliders = [];
         for (const obs of this.obstaculosActivos) 
         {
-            this.ballColliders.push(this.physics.add.collider(this.ball, obs));
+            //Si algun obstaculo ha sido destruido se lo salta
+            if(!obs.active) continue;
+           this.obstacleColliders.push(obs.conectaConBola(this.ball));
         }
+    }
+
+    //Checkeamos la victoria
+    levelPassed(){
+        this.add.text(this.scale.width/2, 180, "¡Nivel superado!", { font: "36px Arial", fill: "#ffffff" }).setOrigin(0.5);
+
+        this.time.delayedCall(1500, () => {
+            const lvl = this.registry.get("level");
+            if (lvl >= this.level.length - 1) {
+                console.log("¡Has ganado la partida!");
+                this.scene.start("MainMenu");
+            } else {
+                this.registry.set("level", lvl + 1);
+                this.scene.start("EscenaAlejandro");
+            }
+        });
+    }
+
+    gameOver(){     
+        this.add.text(this.scale.width/2, 180, "¡Has perdido!", { font: "36px Arial", fill: "#ff6666" }).setOrigin(0.5);
+
+        this.time.delayedCall(1500, () => {
+            this.scene.start("MainMenu");
+        });
+    }
+
+    siguienteFase(){
+        this.faseActual++;
+        const fase = this.fases[this.faseActual];
+
+        // El marcador sigue acumulando, así que la meta se cuenta desde lo que ya llevamos
+        this.metaScore = this.getTotalScore() + fase.score;
+        this.textEnemiesHealth.setText("Vida enemigo 1: " + fase.score);
+        this.textEnemiesHealth.setColor("rgb(231, 231, 231)");
+
+        // Recuperamos las bolas
+        this.ballsLeft = fase.lives;
+        this.textBalls.setText("Bolas: " + this.ballsLeft);
+
+        // Si la fase acabó en la  mitad de un set creamos uno nuevo con los bolos de pie
+        if (this.throws % 2 === 1) {
+            this.throws++;
+            this.pManager.resetPins();
+            this.pinsUpLastTurn = this.pinAmount;
+        }
+
+        const aviso = this.add.text(this.scale.width/2, 180, "¡Fase " + (this.faseActual + 1) + "!", { font: "36px Arial", fill: "#ffffff" }).setOrigin(0.5);
+        this.time.delayedCall(1500, () => aviso.destroy());
     }
 }

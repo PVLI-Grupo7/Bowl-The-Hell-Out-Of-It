@@ -71,7 +71,7 @@ export class Magma extends Obstaculo {
     conectaConBola(ball) {
         return this.scene.physics.add.overlap(ball, this, () => {
             if (!ball.body) return;
-            if (!ball.hasAlreadyBeenTrown && ball.body.velocity.length() < 5) return;
+            if (!ball.hasAlreadyBeenThrown && ball.body.velocity.length() < 5) return;
             if (this.bolasAfectadas.has(ball)) return;
 
             this.bolasAfectadas.add(ball);
@@ -100,7 +100,7 @@ export class ArenaAlmas extends Obstaculo {
     conectaConBola(ball) {
         return this.scene.physics.add.overlap(ball, this, () => {
             if (!ball.body) return;
-            if (!ball.hasAlreadyBeenTrown && ball.body.velocity.length() < 5) return;
+            if (!ball.hasAlreadyBeenThrown && ball.body.velocity.length() < 5) return;
             if (this.bolasAfectadas.has(ball)) return;
 
             this.bolasAfectadas.add(ball);
@@ -123,7 +123,7 @@ export class VacioAura extends Obstaculo {
     conectaConBola(ball) {
         return this.scene.physics.add.overlap(ball, this, () => {
             if (!ball.body) return;
-            if (!ball.hasAlreadyBeenTrown && ball.body.velocity.length() < 5) return;
+            if (!ball.hasAlreadyBeenThrown && ball.body.velocity.length() < 5) return;
             if (this.bolasAfectadas.has(ball)) return;
 
             this.bolasAfectadas.add(ball);

@@ -30,7 +30,8 @@ export default class Pin extends Phaser.GameObjects.Sprite{
 
         this.score = 1;
         this.scoreAlreadyRead = false;
-
+        //Para el magma
+        this.burned = false;
 
         //Añadidos para el sistema de puntajes
         this.points = 1; //En promedio suele ser este el puntaje que otorgan la mayoria de pines al ser derribado
@@ -105,7 +106,7 @@ export default class Pin extends Phaser.GameObjects.Sprite{
         this.body.setEnable(false);
 
         this.scoreAlreadyRead = false;
-
+        this.burned = false;
         this.hasTargetStrikeAssigned = false;
 
         this.scene.tweens.add({

@@ -6,10 +6,17 @@ export default class GameManager{
 
         this.pasivas = {
             petra : {rerollGratis : 1},
-            goliath : {reduccionPiedras : 0.5, extraBolasPesadas : 0.33, extraPinMisil : 0.33},
+            goliath : {reduccionPiedras : 0.5, extraBolaGulosa : 0.33, extraPinMisil : 0.33},
             mammon : {monedasIniciales : 3, probRebaja : 0.5, extraPinDiamante : 0.3},
-            azazel : { primeraBolaInmuneMagma : 1, extraBolasAura : 0.33}
+            azazel : {primeraBolaInmuneMagma : 1, extraBolaIra : 0.33, extraBolaLujuria : 0.33}
         };
+
+        this.bolaInicial = {
+            petra : "NormalBall",
+            goliath : "GulaBall",
+            mammon : "CodiciaBall",
+            azazel : "IraBall"
+        }
 
         this.loadGame();
     }
@@ -37,6 +44,10 @@ export default class GameManager{
     getPasiva(nombre){
         if(this.pasivas[this.pj][nombre] !== undefined) return this.pasivas[this.pj][nombre];
         return 0;
+    }
+
+    getBolaInicial(){
+        return this.bolaInicial[this.pj];
     }
 
     saveGame(){

@@ -26,7 +26,7 @@ export default class GulaBall extends BowlingBall {
     update(time,delta){
         super.update(time,delta);
 
-        if (this.hasAlreadyBeenTrown){
+        if (this.hasAlreadyBeenThrown){
             if (this.trowWait == null)this.trowWait = time + this.growDelay;
 
             if (time > this.trowWait && this.isFullyGrown == false){

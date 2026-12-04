@@ -43,7 +43,7 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         //Peso, ligero = 1, medio = 2, pesado = 3
         this.weight = weight;
 
-        this.hasAlreadyBeenTrown = false;
+        this.hasAlreadyBeenThrown = false;
 
         this.lives = lives;
         
@@ -108,7 +108,7 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         // Controlamos el sonido de rodadura
         const speed = this.body.velocity.length();
 
-        if (this.hasAlreadyBeenTrown && speed > 8) {
+        if (this.hasAlreadyBeenThrown && speed > 8) {
             if (!this.rollingSound.isPlaying) {
                 this.rollingSound.play();
             }
@@ -166,7 +166,7 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
             this.body.setVelocity(vx, vy);
             this.stage++;
 
-            this.hasAlreadyBeenTrown = true;
+            this.hasAlreadyBeenThrown = true;
         }
     }
 
@@ -190,7 +190,7 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         this.powerEmpty.setVisible(false);
         this.powerFull.setVisible(false);
         this.stage = 0;
-        this.hasAlreadyBeenTrown = false;
+        this.hasAlreadyBeenThrown = false;
     }
 
     //Metodo para cargarse elementos que causan problemas al borrar la bola
@@ -211,7 +211,7 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
     }
 
     speedUp(boost){
-        if (!this.hasAlreadyBeenTrown) return;
+        if (!this.hasAlreadyBeenThrown) return;
         this.body.velocity.scale(boost);
     }
 

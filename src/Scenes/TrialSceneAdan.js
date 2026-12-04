@@ -124,9 +124,9 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.ball.update(time, delta);
 
         
-        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
+        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
             
-            if (this.ball.hasAlreadyBeenTrown) {
+            if (this.ball.hasAlreadyBeenThrown) {
                 this.finalizarTurno();
             }
             this.killBall();
@@ -171,7 +171,7 @@ export default class EscenaBatalla extends Phaser.Scene {
         for(let c = 0; c < this.rastroList.length; c++){
             this.ballColliders.push(
                 this.physics.add.overlap(this.ball, this.rastroList[c], (ball,puddle) => {
-                    if (!ball.hasAlreadyBeenTrown) return;
+                    if (!ball.hasAlreadyBeenThrown) return;
 
                     if(puddle.lastBallBoosted == this.trows) return;
                     else{
@@ -197,7 +197,7 @@ export default class EscenaBatalla extends Phaser.Scene {
     resetBall(){
         if(!this.ball) return;
 
-        if(this.ball.hasAlreadyBeenTrown) {
+        if(this.ball.hasAlreadyBeenThrown) {
             this.finalizarTurno(); 
             this.killBall();
         }
@@ -336,7 +336,7 @@ export default class EscenaBatalla extends Phaser.Scene {
     crearRastroBolaLujuria(position, size){
         this.rastroList.push(new RastroLujuria(this,position.x,position.y,"ImageRastroLujuria",size,this.trows));
         this.physics.add.overlap(this.rastroList[this.rastroList.length-1],this.ball, (puddle,ball) => {
-            if (!ball.hasAlreadyBeenTrown) return;
+            if (!ball.hasAlreadyBeenThrown) return;
 
             if(puddle.lastBallBoosted == this.trows) return;
             else{

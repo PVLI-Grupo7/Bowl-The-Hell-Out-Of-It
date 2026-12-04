@@ -19,7 +19,7 @@ export default class LujuriaBall extends BowlingBall {
     update(time,delta){
         super.update(time,delta);
 
-        if (!this.hasAlreadyBeenTrown) return;
+        if (!this.hasAlreadyBeenThrown) return;
         if (this.isRastroTerminado) return;
         if (this.currentPuddles >= this.maxPluddles) {
             this.isRastroTerminado = true;

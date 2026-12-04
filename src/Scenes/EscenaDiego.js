@@ -116,7 +116,7 @@ export default class EscenaDiego extends Phaser.Scene {
                 this.updateTrows();
             }
         this.ball.update(time,delta);
-        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0)))this.killBall();
+        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0)))this.killBall();
     }
 
     //Metodos extra para la demo
@@ -172,7 +172,7 @@ export default class EscenaDiego extends Phaser.Scene {
         if(!this.ball) return;
 
         //Si no se ha lanzado no resta vida
-        if(this.ball.hasAlreadyBeenTrown) this.killBall();
+        if(this.ball.hasAlreadyBeenThrown) this.killBall();
         else {
             this.ballsLeft++;
             this.killBall();

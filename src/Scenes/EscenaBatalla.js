@@ -106,9 +106,9 @@ export default class EscenaBatalla extends Phaser.Scene {
         this.ball.update(time, delta);
 
         // si la bola se sale por la derecha o se queda parada tras lanzarla, pasamos turno
-        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenTrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
+        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
             
-            if (this.ball.hasAlreadyBeenTrown) {
+            if (this.ball.hasAlreadyBeenThrown) {
                 this.finalizarTurno();
             }
             this.killBall();
@@ -171,7 +171,7 @@ export default class EscenaBatalla extends Phaser.Scene {
 
     resetBall() {
         if (this.esperandoFinTurno || !this.ball) return;
-        if (this.ball.hasAlreadyBeenTrown) this.finalizarTurno();
+        if (this.ball.hasAlreadyBeenThrown) this.finalizarTurno();
         this.killBall();
     }
 
