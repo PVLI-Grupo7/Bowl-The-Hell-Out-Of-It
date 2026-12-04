@@ -89,6 +89,21 @@ export default class BootScene extends Phaser.Scene {
             frameWidth: 32,
             frameHeight: 32
         })
+
+        this.load.spritesheet("magma", "src/Game_Art/Obstaculos/magmaSprite.png", {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+
+        this.load.spritesheet("arenaAlmas", "src/Game_Art/Obstaculos/arenaalmasSprite.png", {
+            frameWidth: 32,
+            frameHeight: 32
+        });
+
+        this.load.spritesheet("vacioAura", "src/Game_Art/Obstaculos/vacioSprite.png", {
+            frameWidth: 32,
+            frameHeight: 32
+        });
     }
 
     create() {
@@ -138,6 +153,24 @@ export default class BootScene extends Phaser.Scene {
             key: "restock_cycle",
             frames: this.anims.generateFrameNumbers("restock", {start: 0, end: 1}),
             frameRate: 2,
+            repeat: -1
+        });
+        this.anims.create({
+            key: "magma",
+            frames: this.anims.generateFrameNumbers("magma", { start: 0, end: 3 }),
+            frameRate: 5,
+            repeat: -1
+        });
+        this.anims.create({
+            key: "arenaAlmas",
+            frames: this.anims.generateFrameNumbers("arenaAlmas", { start: 0, end: 1 }),
+            frameRate: 5,
+            repeat: -1
+        });
+        this.anims.create({
+            key: "vacioAura",
+            frames: this.anims.generateFrameNumbers("vacioAura", { start: 0, end: 3 }),
+            frameRate: 6,
             repeat: -1
         });
     }

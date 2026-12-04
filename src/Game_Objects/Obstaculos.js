@@ -1,4 +1,4 @@
-export class Obstaculo extends Phaser.GameObjects.Image {
+export class Obstaculo extends Phaser.GameObjects.Sprite {
 
     constructor(scene, x, y, texture, w, h) {
         super(scene, x, y, texture);
@@ -60,10 +60,9 @@ export class Roca extends Obstaculo {
 // MAGMA -> los 2 próximos bolos que golpee la bola dan 0 puntos
 export class Magma extends Obstaculo {
     constructor(scene, x, y, r = 22) {
-        super(scene, x, y, "Roca");
-        this.setTint(0xff0000);
-        this.setAlpha(0.85);
+        super(scene, x, y, "magma");
         this.crearObstaculo(r);
+        this.play("magma");
 
         this.bolosAIncinerar = 2;
         this.bolasAfectadas = new WeakSet();
@@ -90,10 +89,9 @@ export class Magma extends Obstaculo {
 // ARENA DE ALMAS -> reduce  velocidad un 50% al pisarla
 export class ArenaAlmas extends Obstaculo {
     constructor(scene, x, y, r = 30) {
-        super(scene, x, y, "Roca");
-        this.setTint(0x8b5a2b);
-        this.setAlpha(0.75);
+        super(scene, x, y, "arenaAlmas");
         this.crearObstaculo(r);
+        this.play("arenaAlmas");
 
         this.factorVelocidad = 0.5; // conserva el 50% de velocidad (reduce un 50%)
         this.bolasAfectadas = new WeakSet();
@@ -115,10 +113,9 @@ export class ArenaAlmas extends Obstaculo {
 // VACÍO DE AURA -> quita aura a la bola actual y a la siguiente, sin afectar a los puntos de bolos
 export class VacioAura extends Obstaculo {
     constructor(scene, x, y, r = 20) {
-        super(scene, x, y, "Aura");
-        this.setTint(0x9d4edd);
-        this.setAlpha(0.85);
+        super(scene, x, y, "vacioAura");
         this.crearObstaculo(r);
+        this.play("vacioAura");
 
         this.bolasAfectadas = new WeakSet();
     }

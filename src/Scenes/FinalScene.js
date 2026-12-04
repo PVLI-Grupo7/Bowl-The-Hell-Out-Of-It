@@ -101,6 +101,9 @@ export default class FinalScene extends Phaser.Scene {
         const diablillo = new DiablilloPetreo(this, this.scale.width - 330, 130);
         diablillo.invocaObstaculo(300, 430, 500, 430); // x e y de la primera roca - x e y de la segunda roca
 
+        const diabloLaura = new DiabloLaura(this, this.scale.width - 180, 130);
+        diabloLaura.invocaObstaculo(400, 460); // Revisar
+
 
         this.createNewBall(); // instanciamos bola
     }
