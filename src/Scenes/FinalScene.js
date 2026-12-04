@@ -44,7 +44,7 @@ export default class FinalScene extends Phaser.Scene {
         //Variable encargada de controlar cuando resetear los pines
         this.throws = 0;
         this.resolviendo = false;
-        //Para detectar si es la primera bola del turno
+        //Para detectar si es la primera bola del tur   no
         this.firstBall = true;
         //Variable que recuerda cual fue el tipo de la ultima bola tirada;
         this.lastBall = null;
@@ -56,6 +56,8 @@ export default class FinalScene extends Phaser.Scene {
         this.lvlData = this.level[this.registry.get("level")];
         this.metaScore = this.lvlData.score;
         this.ballsLeft = this.lvlData.lives;
+
+            
         //Si el nivel tiene fases(solo el nivel del boss)
         this.fases = this.lvlData.fases || null;
         this.faseActual = 0;
@@ -67,9 +69,19 @@ export default class FinalScene extends Phaser.Scene {
         //Para saber si ha pasado el nivel
         this.firstTime = true;
 
+        const textoInicial = this.fases 
+            ? "Vida Jefe: " + this.metaScore 
+            : "Objetivo Puntos: 0 / " + this.metaScore;
+
+        this.textObjetivo = this.add.text(this.scale.width - 330, 10, textoInicial, {
+            font: "30px Arial",
+            color: "rgb(231, 231, 231)"
+        });
+
+        /*
         this.textEnemiesHealth = this.add.text(this.scale.width - 300, 10, "Vida enemigo 1: " + this.metaScore, {
             font: "30px Arial",
-            color: "rgb(231, 231, 231)"});
+            color: "rgb(231, 231, 231)"});*/
         
         this.textBalls = this.add.text(this.scale.width/ 2 - 210, 170, "Bolas: " + this.ballsLeft, {
             font: "30px Arial",
@@ -118,13 +130,54 @@ export default class FinalScene extends Phaser.Scene {
         // Reduccion Piedras Goliath - Si no es goliath siguen igual
         const reduccion = this.gM.getPasiva("reduccionPiedras");
 
-        const diablillo = new DiablilloPetreo(this, this.scale.width - 330, 130);
-        diablillo.invocaObstaculo(300, 430, 500, 430, 15 * (1 - reduccion)); // x e y de la primera roca - x e y de la segunda roca
+        if (this.lvlData.enemigos) 
+        {
+            for (let i = 0; i < this.lvlData.enemigos.length; i++) {
+            const datos = this.lvlData.enemigos[i];
 
-        const diabloLaura = new DiabloLaura(this, this.scale.width - 180, 130);
-        diabloLaura.invocaObstaculo(400, 460); // Revisar
-        const cubo = new CuboLava(this, this.scale.width - 80, 130);
-        cubo.invocaObstaculo(400, 520);
+            // calculamos su posición arriba a la derecha para que no se tapen entre ellos
+            const posX = this.scale.width - 100 - (i * 110);
+            const posY = 130;
+
+        if (datos.tipo === "DiablilloPetreo") {
+            const diablillo = new DiablilloPetreo(this, posX, posY);
+
+            if (datos.obstaculo) {
+                const x1 = datos.obstaculo[0];
+                const y1 = datos.obstaculo[1];
+                const x2 = datos.obstaculo[2];
+                const y2 = datos.obstaculo[3];
+                const radioBase = datos.obstaculo[4] || 15;
+
+                diablillo.invocaObstaculo(x1, y1, x2, y2, radioBase * (1 - reduccion));
+            }
+        }
+        else if (datos.tipo === "CuboLava") {
+            const cubo = new CuboLava(this, posX, posY);
+
+            if (datos.obstaculo) {
+                cubo.invocaObstaculo(datos.obstaculo[0], datos.obstaculo[1]);
+            }
+        }
+        else if (datos.tipo === "DiabloMarchito") {
+            const marchito = new DiabloMarchito(this, posX, posY);
+
+            if (datos.obstaculo) {
+                marchito.invocaObstaculo(datos.obstaculo[0], datos.obstaculo[1]);
+            }
+        }
+        else if (datos.tipo === "DiabloLaura") {
+            const laura = new DiabloLaura(this, posX, posY);
+
+            if (datos.obstaculo) {
+                laura.invocaObstaculo(datos.obstaculo[0], datos.obstaculo[1]);
+            }
+        }
+        else if (datos.tipo === "EspirituFuego") {
+            new EspirituFuego(this, posX, posY);
+        }
+    }
+}
 
         //Para saber que clase es la primera bola, y asi llamar a su constructor
         this.ballsClasses = { NormalBall, GulaBall, CodiciaBall, IraBall };
@@ -331,23 +384,44 @@ export default class FinalScene extends Phaser.Scene {
         });
     }
 
-    updateScore(){ 
+    updateScore()
+    { 
+        const puntosActuales = this.getTotalScore();
         const remaining = Math.max(0, this.metaScore - this.getTotalScore());
-        this.textEnemiesHealth.setText("Vida enemigo 1: " + remaining);
-        if (remaining === 0) this.textEnemiesHealth.setColor("#4ade80");
 
-        if (this.firstTime && remaining === 0) {
-            if (this.fases && this.faseActual < this.fases.length - 1) {
-                this.siguienteFase();
+        if (this.fases) 
+        {
+            // logica del boss final
+            this.textObjetivo.setText("Vida Satanás: " + remaining);
+            if (remaining === 0) this.textObjetivo.setColor("#4ade80");
+
+            if (this.firstTime && remaining === 0) {
+                if (this.faseActual < this.fases.length - 1) {
+                    this.siguienteFase();
+                }
+                else {
+                    this.firstTime = false;
+                    this.levelPassed();
+                }
             }
-            else {
+            else if (this.firstTime && this.ballsLeft <= 0) {
+                this.firstTime = false;
+                this.gameOver();
+            }
+        }
+        else {
+            // logica para los niveles normales, solo puntos no fases
+            this.textObjetivo.setText("Puntos: " + puntosActuales + " / " + this.metaScore);
+            if (puntosActuales >= this.metaScore) this.textObjetivo.setColor("#4ade80");
+
+            if (this.firstTime && puntosActuales >= this.metaScore) {
                 this.firstTime = false;
                 this.levelPassed();
             }
-        }
-        else if (this.firstTime && this.ballsLeft <= 0) {
-            this.firstTime = false;
-            this.gameOver();
+            else if (this.firstTime && this.ballsLeft <= 0) {
+                this.firstTime = false;
+                this.gameOver();
+            }
         }
     }
 
@@ -413,8 +487,9 @@ export default class FinalScene extends Phaser.Scene {
 
         // El marcador sigue acumulando, así que la meta se cuenta desde lo que ya llevamos
         this.metaScore = this.getTotalScore() + fase.score;
-        this.textEnemiesHealth.setText("Vida enemigo 1: " + fase.score);
-        this.textEnemiesHealth.setColor("rgb(231, 231, 231)");
+
+        this.textObjetivo.setText("Vida Jefe: " + fase.score);
+        this.textObjetivo.setColor("rgb(231, 231, 231)");
 
         // Recuperamos las bolas
         this.ballsLeft = fase.lives;
