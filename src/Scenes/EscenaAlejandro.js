@@ -79,7 +79,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         //si le pasas el cursor por encima te dice como vender las bolas
         this.gustavo.setInteractive();
         this.gustavo.on("pointerover", () => {
-            this.info.setText("Todos cuesta 4 monedas. Lo de abajo es tu\ninventario de bolas. Sólo puedes tener "+ "6" +" al mismo\ntiempo, si quieres cambiar alguna, véndemela");
+            this.info.setText("Lo de abajo es tu inventario de bolas.\nSólo puedes tener 6 al mismo tiempo,\nsi quieres cambiar alguna, véndemela");
             this.globoText.setVisible(true);
             this.info.setVisible(true);
         });

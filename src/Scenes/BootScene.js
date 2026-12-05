@@ -30,12 +30,18 @@ export default class BootScene extends Phaser.Scene {
 
 
         this.load.image("Tienda","src/Game_Art/FondoTiendaTemporal.png");
+        this.load.image("fondoNivel", "src/Game_Art/fondoNivel.png");
+        //https://www.google.com/search?client=opera-gx&hs=2Da&sca_esv=3d29df6f18e7399b&sxsrf=AKL5yDieP4JHCdW7TlstC_y4sjwlnqUpWQ:1796476902389&udm=2&fbs=ACAhTvwdifjn2dKXmjtOfBxVFl_koHVe5RLSnJlTH2QYaq_YVdLmrLcUHX_SwxOCJnubtIIHVRoe-tT9uyqq1HrjHtbcylL9zALCInbq8e_beLMl1fx3Al9zdWyYrNvwYsLNIGI8Kspve9Q6knsRJiZpSGvrGrg2neSkPicWUstRvPq6DEluF0Y&q=bolera&sa=X&ved=2ahUKEwjGqfT8rbyYAxUO4wIHHdJfAFgQtKgLegQILxAB&biw=1491&bih=754&dpr=1.25#sv=CAMSUxoyKhBlLUhwWTRuT1A3RHpUTHhNMg5IcFk0bk9QN0R6VEx4TToOQUxha0YtMlZpOXpENk0gBCoXCgFzEhBlLUhwWTRuT1A3RHpUTHhNGAEwAVACGAcgmoPt7wVKCBACGAEgAigB
+        this.load.spritesheet("fondoNormal", "src/Game_Art/fondoNormal.png",{
+            frameWidth: 800,
+            frameHeight: 300
+        })
 
         this.load.image("redArrow","src/Game_Art/flechaRoja.png");
         this.load.image("enemigo", "src/Game_Art/enemigo.png");
         this.load.image("escena", "src/Game_Art/escena.png");
-        this.load.image("bolo","src/Game_Art/pin.png")
-        this.load.image("suelo_pista", " src/Game_Art/Suelo_pista.png");
+        this.load.image("bolo","src/Game_Art/pin.png");
+        this.load.image("suelo_pista", "src/Game_Art/Suelo_pista.png");
         this.load.image("pared_abajo", "src/Game_Art/Pared_abajo.png");
         this.load.image("pared_arriba", "src/Game_Art/Pared_arriba.png");
         this.load.image("pared_izq", "src/Game_Art/Pared_izquierda.png");

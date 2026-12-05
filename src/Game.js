@@ -8,6 +8,7 @@ import EscenaDiego from "./Scenes/EscenaDiego.js";
 import EscenaBatalla from './Scenes/EscenaBatalla.js';
 import tiendaAzufre from "./Scenes/tiendaAzufre.js";
 import FinalScene from "./Scenes/FinalScene.js";
+import Tutorial from "./Scenes/TutorialScene.js";
 
 /**
  * Inicio del juego en Phaser. Creamos el archivo de configuración del juego y creamos
@@ -25,7 +26,7 @@ let config = {
 	scale: {
 		autoCenter: Phaser.Scale.CENTER_HORIZONTALLY
 	},
-	scene: [BootScene,MainMenu,Trial_Scene_Adan,EscenaAlejandro, menuPausa, EscenaDiego, EscenaBatalla, tiendaAzufre, FinalScene],	
+	scene: [BootScene,MainMenu,Trial_Scene_Adan,EscenaAlejandro, menuPausa, EscenaDiego, EscenaBatalla, tiendaAzufre, FinalScene, Tutorial],	
 												// Decimos a Phaser cual es nuestra escena, en este caso la escena es un 
 												//objeto formado por el método preload y create definidos más abajo en 
 												//este mismo archivo
@@ -33,7 +34,7 @@ let config = {
 		default: 'arcade', 
 		arcade: { 
 			gravity: { y: 0 }, 
-			debug: true
+			debug: false
 		} 
 	}
 };

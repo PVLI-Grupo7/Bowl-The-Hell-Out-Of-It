@@ -26,7 +26,8 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     create() {
-        
+        //imagen de fondo del nivel
+        this.add.image(0, 0, "fondoNivel").setOrigin(0, 0);
         this.gM = this.registry.get("gameManager");
 
         //vemos si hay inventario
