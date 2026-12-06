@@ -130,8 +130,15 @@ export default class BootScene extends Phaser.Scene {
 
     create() {
         this.createAnims();
-        this.registry.set("gameManager", new GameManager());
-        this.scene.start("MainMenu");
+        const gM = new GameManager();
+        this.registry.set("gameManager", gM);
+        //Si es la primera vez carga el tutorial, sino el menu
+        if(gM.tutorialFirstTime){
+            gM.startGame(this.registry);
+            this.scene.start("TutorialScene");
+        }
+        else
+            this.scene.start("MainMenu");
     }
 
     createAnims() {

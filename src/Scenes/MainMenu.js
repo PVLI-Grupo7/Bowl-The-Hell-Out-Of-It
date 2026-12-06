@@ -41,8 +41,8 @@ export default class MainMenu extends Phaser.Scene {
             inventario.resetInventoryGame();
             //Si es mammon suma 3 y sino nada
             inventario.modifyMoney(this.registry.get("gameManager").getPasiva("monedasIniciales"));
-            this.registry.set("level", 0);
-            this.scene.start("TutorialScene");
+            this.registry.get("gameManager").startGame(this.registry);
+            this.scene.start("FinalScene");
         });
 
         // boton tienda de personajes
@@ -109,15 +109,5 @@ export default class MainMenu extends Phaser.Scene {
         let button_javier = this.add.image(this.scale.width - 200,this.scale.height/3,"escena").setScale(0.4,0.4);
         button_javier.setInteractive();
         button_javier.on("pointerup",()=>{this.scene.start("EscenaAlejandro");})
-
-        let button_diego = this.add.image(this.scale.width/2,this.scale.height/2,"xd");
-        button_diego.setInteractive();
-        button_diego.on("pointerup",()=>{
-            //Guardamos el nivel en el que empieza
-            this.registry.set("level" , 0);    
-            this.scene.start("Level_Diego");
-        })
-
-
     }
 }

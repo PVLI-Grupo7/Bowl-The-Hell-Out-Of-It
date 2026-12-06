@@ -4,6 +4,8 @@ export default class GameManager{
         this.pjUnlocked = ["petra"];
         this.level = 0;
 
+        this.tutorialFirstTime = true;
+
         this.pasivas = {
             petra : {rerollGratis : 1},
             goliath : {reduccionPiedras : 0.5, extraBolaGulosa : 0.33, extraPinMisil : 0.33},
@@ -52,17 +54,30 @@ export default class GameManager{
 
     saveGame(){
         localStorage.setItem("desbloqueados", JSON.stringify(this.pjUnlocked));
+        localStorage.setItem("tutorial", JSON.stringify(this.tutorialFirstTime));
     }
 
     loadGame(){
-        const guardado = localStorage.getItem("desbloqueados");
-        if(guardado !== null){
-            this.pjUnlocked = JSON.parse(guardado);
+        const characters = localStorage.getItem("desbloqueados");
+        const tut = localStorage.getItem("tutorial");
+        
+        if(characters !== null){
+            this.pjUnlocked = JSON.parse(characters);
+        }
+
+        if(tut !== null){
+            this.tutorialFirstTime = JSON.parse(tut);
         }
     }
 
-    startGame(){
+    startGame(registry){
+        //Guardamos el nivel en el que empieza
         this.level = 0;
+        registry.set("level", 0);
     }
 
+    markTutorial(){
+        this.tutorialFirstTime = false;
+        this.saveGame();
+    }
 }
