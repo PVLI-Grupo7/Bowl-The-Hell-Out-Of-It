@@ -5,7 +5,7 @@ import PinManager from '../Game_Objects/PinManager.js';
 import Inventario from '../Game_Objects/inventario.js';
 import Wall from "../Game_Objects/Wall.js"; 
 import ScoreBoard from "../Game_Objects/ScoreBoard.js";
-import Levels, {Pistas} from "../Game_Objects/Levels.js";
+import Levels from "../Game_Objects/Levels.js";
 import { Roca, Magma} from "../Game_Objects/Obstaculos.js";
 //Todas las Bolas{
 import CodiciaBall from '../Game_Objects/Auras/BolaCodiciosa.js';
@@ -57,8 +57,11 @@ export default class FinalScene extends Phaser.Scene {
         this.lvlData = this.level[this.registry.get("level")];
         this.metaScore = this.lvlData.score;
         this.ballsLeft = this.lvlData.lives;
+        this.length = this.lvlData.largo || this.scale.width;
 
-            
+        //Para que el mundo sea algo mas grande
+        this.physics.world.setBounds(0, 0, this.length, this.scale.height);
+
         //Si el nivel tiene fases(solo el nivel del boss)
         this.fases = this.lvlData.fases || null;
         this.faseActual = 0;
@@ -87,10 +90,12 @@ export default class FinalScene extends Phaser.Scene {
         this.textBalls = this.add.text(this.scale.width/ 2 - 210, 170, "Bolas: " + this.ballsLeft, {
             font: "30px Arial",
             color: "rgb(231, 231, 231)"});
-        
+
+        //imagen del suelo de la pista
+        this.add.tileSprite(0, 300, this.length, 300, "suelo_pista").setOrigin(0,0).setDepth(-3);
         // pista, obstáculos, pin manager y logica bola (de escena adan, hasta la linea 151)
-        this.createNewPista("normal");
-        this.pManager = new PinManager(this, 650, 450, 40, this.player, "Pin_Sprite");
+        this.createNewPista(this.length);
+        this.pManager = new PinManager(this, this.length - 150, 450, 40, this.player, "Pin_Sprite");
 
         //Variables que recuerdan cuantos pines hay y cuantos pines habia de pie en la ultima tirada
         this.pinAmount = this.pManager.pinquantity();
@@ -118,6 +123,10 @@ export default class FinalScene extends Phaser.Scene {
         });
 
         this.input.keyboard.on("keydown-R", this.resetBall, this);
+
+        //La camara de la pista
+        this.camPista = this.cameras.add(0, 300, 800, 300);
+        this.camPista.setBounds(0, 300, this.length, 300);
 
         this.obstaculosActivos = [];
         
@@ -175,7 +184,7 @@ export default class FinalScene extends Phaser.Scene {
 
         //Para saber que clase es la primera bola, y asi llamar a su constructor
         this.ballsClasses = { NormalBall, GulaBall, CodiciaBall, IraBall };
-        this.createNewBall(); // instanciamos bola
+        this.createNewBall(); 
     }
 
     update(time, delta) {
@@ -188,7 +197,7 @@ export default class FinalScene extends Phaser.Scene {
         this.ball.update(time, delta);
 
         
-        if(this.ball.body.left > this.scale.width || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
+        if(this.ball.body.left > this.length || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
             
             if (this.ball.hasAlreadyBeenThrown) {
                 this.endTurn();
@@ -198,12 +207,14 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     //Creacion de la pista
-    createNewPista(name){
+    createNewPista(length){
         this.walls = [];
-        for(const p of Pistas[name](this.scale.width, this.scale.height)){
-            if (p.y1 === p.y2 || p.x1 === p.x2) this.crearParedRecta(p);
-            else this.crearParedDiagonal(p);
-        }
+        //Arriba
+        this.crearParedRecta({ x1: 0, y1: 300, x2: length, y2: 300 });
+        //Abajo
+        this.crearParedRecta({ x1: 0, y1: 580, x2: length, y2: 580 });
+        //Atras
+        this.crearParedRecta({ x1: 20, y1: 300, x2: 20, y2: 580 });
     }
 
     crearParedRecta(p){
@@ -212,31 +223,6 @@ export default class FinalScene extends Phaser.Scene {
         const w = Math.max(Math.abs(p.x2 - p.x1), 30);
         const h = Math.max(Math.abs(p.y2 - p.y1), 30);
         this.walls.push(new Wall(this, x, y, "Wall_Prototype", w, h));
-    }
-
-    // la dieagonal es una fila de circulos estaticos pegados
-    crearParedDiagonal(p){
-        const radio = 15;
-        const dist = Phaser.Math.Distance.Between(p.x1, p.y1, p.x2, p.y2);
-        const n = Math.ceil(dist / radio);
-
-        for (let i = 0; i <= n; i++) {
-            const x = Phaser.Math.Linear(p.x1, p.x2, i / n);
-            const y = Phaser.Math.Linear(p.y1, p.y2, i / n);
-
-            const circulo = this.add.circle(x, y, radio, 0x883311);
-            this.physics.add.existing(circulo, true);  
-            this.walls.push(circulo);
-        }
-    }
-
-    //Para destruir la anterior y construir la nueva
-    changePista(name){
-
-        for (const pared of this.walls)
-            pared.destroy();
-
-        this.createNewPista(name);
     }
 
     //logica bola
@@ -251,6 +237,7 @@ export default class FinalScene extends Phaser.Scene {
 
         this.ball = new BallClass(this, 100, 450, "Ball", Phaser.Math.Between(0,15), 50, 2, 100);
         this.lastBall = this.ball.constructor;
+        this.camPista.startFollow(this.ball, true, 0.1, 0);
 
         this.ballColliders = [];
         for (const pared of this.walls) {
@@ -515,8 +502,6 @@ export default class FinalScene extends Phaser.Scene {
         this.faseActual++;
 
         const fase = this.fases[this.faseActual];
-        //Cambiamos a la nueva pista
-        this.changePista(fase.pista);
 
         // El marcador sigue acumulando, así que la meta se cuenta de lo que ya llevamos
         this.metaScore = this.getTotalScore() + fase.score;
