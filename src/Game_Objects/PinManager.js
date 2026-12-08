@@ -15,6 +15,8 @@ export default class PinManager {
         
         //Filas del triangulo
         const rows = 4;
+        // Para poderlo ir avanzando
+        this.x = x;
 
         for(let r = 0; r < rows; r++){
             //Como en cada fila queremos que haya un bolo mas
@@ -114,5 +116,15 @@ export default class PinManager {
     //Devuelve el primer pin que estea de pie o undefined si no hay ninguno de pie (tambien comprueba que no este apunto de ser destrozado por un misil)
     returnPinUp(){
         return this.pins.find(pin => !pin.hasBeenLaunched && !pin.hasTargetStrikeAssigned);
+    }
+
+    moveTo(newX){
+        const desplazamiento = newX - this.x;
+        
+        this.pins.forEach(pin => {
+            pin.initialX += desplazamiento;
+        });
+        
+        this.x = newX;
     }
 }

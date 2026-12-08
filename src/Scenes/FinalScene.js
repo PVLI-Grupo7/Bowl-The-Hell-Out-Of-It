@@ -49,7 +49,11 @@ export default class FinalScene extends Phaser.Scene {
         this.firstBall = true;
         //Variable que recuerda cual fue el tipo de la ultima bola tirada;
         this.lastBall = null;
-
+        //Donde Empieza la bola
+        this.ballStartX = 100;
+        //Para saber si esta la intro activa
+        this.introActive = true;
+        
         //Variable donde guardamos los segementos del rastro producido por instancias de la bola Lujuriosa
         this.rastroList = [];
 
@@ -57,8 +61,8 @@ export default class FinalScene extends Phaser.Scene {
         this.lvlData = this.level[this.registry.get("level")];
         this.metaScore = this.lvlData.score;
         this.ballsLeft = this.lvlData.lives;
-        this.length = this.lvlData.largo || this.scale.width;
-
+        this.length = this.lvlData.largo;
+        this.pinsX = this.length - 150;
         //Para que el mundo sea algo mas grande
         this.physics.world.setBounds(0, 0, this.length, this.scale.height);
 
@@ -68,6 +72,7 @@ export default class FinalScene extends Phaser.Scene {
         if(this.fases){
             this.metaScore = this.fases[0].score;
             this.ballsLeft = this.fases[0].lives;
+            this.pinsX = this.fases[0].pinsXPos;
         }
 
         //Para saber si ha pasado el nivel
@@ -95,7 +100,15 @@ export default class FinalScene extends Phaser.Scene {
         this.add.tileSprite(0, 300, this.length, 300, "suelo_pista").setOrigin(0,0).setDepth(-3);
         // pista, obstáculos, pin manager y logica bola (de escena adan, hasta la linea 151)
         this.createNewPista(this.length);
-        this.pManager = new PinManager(this, this.length - 150, 450, 40, this.player, "Pin_Sprite");
+
+        //En el jefe, una pared detras de los bolos de la fase para que la bola no siga por los tramos siguientes
+        //Se añade a this.walls (despues de createNewPista, que vacia el array) para que choquen con ella bolos y bola
+        if(this.fases){
+            this.faseWall = new Wall(this, this.posFaseWall(), 440, "Wall_Prototype", 30, 250);
+            this.walls.push(this.faseWall);
+        }
+
+        this.pManager = new PinManager(this, this.pinsX, 450, 40, this.player, "Pin_Sprite");
 
         //Variables que recuerdan cuantos pines hay y cuantos pines habia de pie en la ultima tirada
         this.pinAmount = this.pManager.pinquantity();
@@ -124,9 +137,16 @@ export default class FinalScene extends Phaser.Scene {
 
         this.input.keyboard.on("keydown-R", this.resetBall, this);
 
+        //Para que la camara de arriba solo muestre la parte de arriba
+        this.cameras.main.setViewport(0,0,800,300);
         //La camara de la pista
         this.camPista = this.cameras.add(0, 300, 800, 300);
         this.camPista.setBounds(0, 300, this.length, 300);
+        //Mientras apuntas la camara esta quieta y mira este tanto por delante de la bola
+        //(con 300 la bola queda a 100px del borde izquierdo, justo para que se vea la barra de fuerza)
+        this.camAdelanto = 300;
+        //Para saber si la camara ya esta siguiendo a la bola lanzada
+        this.camSiguiendo = false;
 
         this.obstaculosActivos = [];
         
@@ -184,17 +204,26 @@ export default class FinalScene extends Phaser.Scene {
 
         //Para saber que clase es la primera bola, y asi llamar a su constructor
         this.ballsClasses = { NormalBall, GulaBall, CodiciaBall, IraBall };
-        this.createNewBall(); 
+
+        //Ponemos la cinematica
+        this.cinematica(this.length, this.ballStartX + this.camAdelanto);
     }
 
     update(time, delta) {
         if (!this.ball){
-            if(!this.resolviendo && this.firstTime)  
+            if(!this.resolviendo && this.firstTime && !this.introActive)  
                 this.createNewBall();
             return;
         }
         
         this.ball.update(time, delta);
+
+        //Hasta que la bola no  llega a la mitad, no la empieza a seguir la camara
+        if(this.ball.hasAlreadyBeenThrown && !this.camSiguiendo && this.ball.x >= this.camPista.midPoint.x){
+            this.camSiguiendo = true;
+            this.camPista.panEffect.reset();
+            this.camPista.startFollow(this.ball, true, 1, 0);
+        }
 
         
         if(this.ball.body.left > this.length || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
@@ -235,9 +264,12 @@ export default class FinalScene extends Phaser.Scene {
         }
         else BallClass = NormalBall;
 
-        this.ball = new BallClass(this, 100, 450, "Ball", Phaser.Math.Between(0,15), 50, 2, 100);
+        this.ball = new BallClass(this, this.ballStartX, 450, "Ball", Phaser.Math.Between(0,15), 50, 2, 100);
         this.lastBall = this.ball.constructor;
-        this.camPista.startFollow(this.ball, true, 0.1, 0);
+
+        //Al principio la camara no sigue a la bola
+        this.camSiguiendo = false;
+        this.camPista.pan(this.ballStartX + this.camAdelanto, 450, 400, "Sine.easeOut");
 
         this.ballColliders = [];
         for (const pared of this.walls) {
@@ -303,6 +335,7 @@ export default class FinalScene extends Phaser.Scene {
             this.ballColliders = [];
             this.obstacleColliders.forEach(collider => collider.destroy());
             this.obstacleColliders = [];
+            this.camPista.stopFollow();
             this.ball.destroy();
             this.ball = null;
         }
@@ -520,7 +553,48 @@ export default class FinalScene extends Phaser.Scene {
             this.pinsUpLastTurn = this.pinAmount;
         }
 
+        //Movemos la bola hacia delante
+        this.ballStartX = this.pinsX;
+        this.pinsX = fase.pinsXPos;
+        //Movemos los pins a la siguiente posicion
+        this.pManager.moveTo(this.pinsX);
+        //Si es la ultima fase quitamos la pared 
+        if(this.faseActual == this.fases.length - 1){
+            this.faseWall.setVisible(false);
+            this.faseWall.body.enable = false;
+        }
+        else{
+            //Movemos la pared hacia la nueva pos de los bolos
+            this.faseWall.setX(this.posFaseWall());
+            this.faseWall.body.updateFromGameObject();
+        }
+        //Volvemos a poner la cinematica
+        this.introActive = true;
+        this.cinematica(this.pinsX, this.ballStartX + this.camAdelanto);
+
         const aviso = this.add.text(this.scale.width/2, 180, "¡Fase " + (this.faseActual + 1) + "!", { font: "36px Arial", fill: "#ffffff" }).setOrigin(0.5);
         this.time.delayedCall(1500, () => aviso.destroy());
+    }
+
+    //Para saber la posicion de la pared entre fases
+    posFaseWall(){
+        return Math.min(this.pinsX + 400, this.length - 15);
+    }
+
+    cinematica(xDesde, xHasta){
+        this.camPista.centerOn(xDesde, 450);
+        const velocidad = 0.8;
+        const duracion = Phaser.Math.Clamp(Math.abs(xHasta - xDesde) / velocidad, 800, 2500)
+
+        //Esperamos un poco para que se vean donde estan los bolos
+        this.time.delayedCall(800, () => { 
+            //Movemos poco a poco la camara 
+            this.camPista.pan(xHasta, 450, duracion, "Sine.easeInOut");
+            //Cuando se completa el movimiento quita la intro
+            this.camPista.once(Phaser.Cameras.Scene2D.Events.PAN_COMPLETE, () => { 
+                this.introActive = false;
+            })
+
+        })
     }
 }
