@@ -535,71 +535,94 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     //Checkeamos la victoria
-    levelPassed()
+    levelPassed() 
     {
-        const monedasBase = this.lvlData.monedas || 3;
-        const bonusBolas = Math.max(0, this.ballsLeft); // 1 moneda extra por cada bola que sobre 
-        const monedasGanadas = monedasBase + bonusBolas;
+        const monedas = (this.lvlData.monedas || 3) + Math.max(0, this.ballsLeft) + (this.monedasDiamanteNivel || 0);
+        this.inventario.modifyMoney(monedas);
 
-        this.inventario.modifyMoney(monedasGanadas);
-
-        // actualizamos stats para pines de azufre
+        const puntos = this.getTotalScore();
         const stats = this.registry.get("statsPartida");
-        if (stats) {
-            stats.puntosTotales += this.getTotalScore();
+
+        if (stats)
+        {
+            stats.puntosTotales += puntos;
             stats.nivelesCompletados += 1;
         }
 
-        // mostramos mensaje en pantalla
-        this.add.text(this.scale.width / 2, 160, "¡Nivel superado!", {
-            font: "36px Arial",
-            fill: "#ffffff"
-        }).setOrigin(0.5);
+        const esUltimoNivel = this.registry.get("level") >= this.level.length - 1;
+        const azufre = this.obtenerAzufre(esUltimoNivel);
 
-        this.add.text(this.scale.width / 2, 205, "+" + monedasGanadas + " monedas (" + monedasBase + " nivel + " + bonusBolas + " bolas sobrantes)", {
-            font: "20px Arial",
-            fill: "#facc15"
-        }).setOrigin(0.5);
+        this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre, esUltimoNivel);
+    }
 
-        this.time.delayedCall(2000, () => {
-            const lvl = this.registry.get("level");
-            if (lvl >= this.level.length - 1) {
-                // convertimos victoria en pines de azufre
-                const azufre = this.finalizarPartidaYDarAzufre();
+    gameOver() 
+    {
+        const puntos = this.getTotalScore();
 
+            const stats = this.registry.get("statsPartida");
+            if (stats) stats.puntosTotales += puntos;
+
+            const azufre = this.obtenerAzufre(true);
+
+            this.mostrarResumen("¡HAS PERDIDO!", "#ff0000", puntos, 0, azufre, true);
+    }
+
+    mostrarResumen(titulo, colorTitulo, puntos, monedas, azufre, finPartida) 
+    {
+        
+        const cx = this.scale.width / 2;
+
+        this.add.rectangle(cx, 150, 420, 240, 0x1a1a1a, 0.95)
+            .setStrokeStyle(3, 0xffffff) // rojo
+            .setDepth(100);
+
+        this.add.text(cx, 60, titulo, 
+        {
+            font: "bold 26px Arial",
+            color: colorTitulo
+        }).setOrigin(0.5).setDepth(101);
+
+        this.add.text(cx, 140,
+            "Puntuación obtenida: " + puntos + "\n" +
+            "Monedas ganadas: +" + monedas + "\n" +
+            "Pines de azufre conseguidos: +" + azufre,
+            { font: "19px Arial", color: "#ffffff", align: "center", lineSpacing: 8 }
+        ).setOrigin(0.5).setDepth(101);
+
+        const btn = this.add.text(cx, 230, "CONTINUAR", {
+            font: "bold 18px Arial",
+            color: "#ffffff",
+            backgroundColor: "#8f0404",
+            padding: { x: 18, y: 8 }
+        }).setOrigin(0.5).setDepth(101).setInteractive({ useHandCursor: true });
+
+        btn.on("pointerup", () => {
+            if (finPartida) {
                 this.scene.start("MainMenu");
             } else {
-                this.registry.set("level", lvl + 1);
+                this.registry.set("level", this.registry.get("level") + 1);
                 this.scene.start("EscenaAlejandro");
             }
         });
     }
 
- gameOver() {
-    // sumamos los puntos que llevabamos en este nivel antes de qquedar sin bolas
-    const stats = this.registry.get("statsPartida");
 
-    if (stats) 
+    obtenerAzufre(guardar) 
     {
-        stats.puntosTotales += this.getTotalScore();
+        const stats = this.registry.get("statsPartida");
+        if (!stats) return 0;
+
+        const total = Math.floor(stats.puntosTotales / 100) + stats.semiplenos + (stats.plenos * 3)  + (stats.nivelesCompletados * 10);
+
+        if (guardar) 
+        {
+            if (this.inventario) this.inventario.modifySulfur(total);
+            localStorage.setItem("pinesAzufre", this.inventario ? this.inventario.checkSulfur() : total);
+        }
+
+        return total;
     }
 
-    const azufreGanado = this.finalizarPartidaYDarAzufre();
-
-    this.add.text(this.scale.width / 2, 160, "¡Has perdido!", {
-        font: "36px Arial",
-        fill: "#ff6666"
-    }).setOrigin(0.5);
-
-    this.add.text(this.scale.width / 2, 205, "Pines de azufre obtenidos: +" + azufreGanado, {
-        font: "22px Arial",
-        fill: "#fde047"
-    }).setOrigin(0.5);
-
-    this.time.delayedCall(2500, () => {
-        this.scene.start("MainMenu"); // derrota
-    });
-}
 
 
 
