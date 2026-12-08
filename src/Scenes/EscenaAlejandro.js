@@ -148,8 +148,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.Restock2.on("pointerover", () => {
             this.info.setText("Si lanzas tu bola a este objeto, los items\nque ves en la tienda se cambiarán por otros.\nAunque cuesta 1 moneda");
             this.globoText.setVisible(true);
-            this.info.setVisible(true);
-        });
+            this.info.setVisible(true);})
 
         this.Restock2.on("pointerout", () => {
             this.info.setVisible(false);
@@ -358,7 +357,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
     }
 
     updateMoney(){
-        this.textMoney.setText("Dinero: " + this.inventario.dinero);
+        this.textMoney.setText("Dinero: " + this.inventario.checkMoney());
     }
 
     //muestra la información del item sobre el cual el cursor esté en un globo de texto

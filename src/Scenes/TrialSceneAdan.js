@@ -1,4 +1,4 @@
-import { DiablilloPetreo, CuboLava,DiabloMarchito,EspirituFuego,DiabloLaura } from "../Game_Objects/Enemigos.js";
+import { DiablilloPetreo, CuboLava,DiabloMarchito,DiabloLaura } from "../Game_Objects/Enemigos.js";
 import Player from '../Game_Objects/Player.js';
 import BowlingBall from '../Game_Objects/BowlingBall.js';
 import PinManager from '../Game_Objects/PinManager.js';

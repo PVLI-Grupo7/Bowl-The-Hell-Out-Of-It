@@ -16,6 +16,8 @@ export class Enemigo extends Phaser.GameObjects.Sprite {
         // valores por defecto de puntos y recompensa
         this.puntaje = 100;
         this.recompensaAzufre = 1;
+
+        this.infoObstaculo = "No invoca ningún obstáculo";
     }
 
     // guarda el obstaculo creado en el array de la escena para conectarlo luego con la bola
@@ -41,6 +43,7 @@ export class DiablilloPetreo extends Enemigo {
         this.play("diablilloPacotilla");
         this.puntaje = 100;
         this.recompensaAzufre = 1;
+        this.infoObstaculo = "Diablillo de Pacotilla Pétreo:\nInvoca 2 Rocas en la pista que bloquean y hacen\n rebotar la bola";
     }
 
     // crea dos rocas con radio r y las registra en la escena
@@ -58,6 +61,7 @@ export class CuboLava extends Enemigo {
         this.play("cuboLava");
         this.puntaje = 150;
         this.recompensaAzufre = 1;
+        this.infoObstaculo = "Cubo de Lava:\nInvoca Magma. Si la bola pasa por encima,\nquema 2 de los bolos que tire y no puntúan.";
     }
 
     invocaObstaculo(x, y, r = 22) 
@@ -74,6 +78,7 @@ export class DiabloMarchito extends Enemigo {
         this.play("diabloMarchito");
         this.puntaje = 200;
         this.recompensaAzufre = 2;
+        this.infoObstaculo = "Diablo Marchito:\nInvoca Arena de Almas, frena mucho\nla velocidad de la bola.";
     }
 
     invocaObstaculo(x, y, r = 30)
@@ -83,15 +88,6 @@ export class DiabloMarchito extends Enemigo {
     }
 }
 
-// enemigo de fuego (sin hacer))
-export class EspirituFuego extends Enemigo {
-    constructor(scene, x, y) {
-        super(scene, x, y, "enemigo", 55, 55, "Espíritu de fuego");
-        this.setTint(0xff8c00); // naranja
-        this.puntaje = 250;
-        this.recompensaAzufre = 2;
-    }
-}
 
 // invoca un vacio de aura que quita el aura a la siguiente bola
 export class DiabloLaura extends Enemigo {
@@ -100,6 +96,7 @@ export class DiabloLaura extends Enemigo {
         this.play("diabloLaura");
         this.puntaje = 300;
         this.recompensaAzufre = 3;
+        this.infoObstaculo = "Diablo Laura:\nInvoca un Vacío de Aura que le quita\nel aura y sus efectos a tu bola.";
     }
 
     invocaObstaculo(x, y, r = 20) {

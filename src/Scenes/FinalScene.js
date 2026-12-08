@@ -1,4 +1,4 @@
-import { DiablilloPetreo, CuboLava,DiabloMarchito,EspirituFuego,DiabloLaura } from "../Game_Objects/Enemigos.js";
+import { DiablilloPetreo, CuboLava,DiabloMarchito,DiabloLaura } from "../Game_Objects/Enemigos.js";
 import Player from '../Game_Objects/Player.js';
 import BowlingBall from '../Game_Objects/BowlingBall.js';
 import PinManager from '../Game_Objects/PinManager.js';
@@ -153,17 +153,35 @@ export default class FinalScene extends Phaser.Scene {
         // Reduccion Piedras Goliath - Si no es goliath siguen igual
         const reduccion = this.gM.getPasiva("reduccionPiedras");
 
+        // globo de texto con la info del enemigo (oculto)
+        this.globoText = this.add.image(300, 300, "globoText");
+        this.globoText.setScale(0.45, 0.15);
+        this.globoText.setFlipX(true);
+        this.globoText.setFlipY(true);
+        this.globoText.setDepth(20);
+        this.globoText.setVisible(false);
+
+        this.info = this.add.text(75, 275, "", {
+            font: "18px Arial",
+            color: "#272525"
+        }).setOrigin(0, 0).setDepth(21);
+        this.info.setVisible(false);
+
         if (this.lvlData.enemigos) 
         {
             for (let i = 0; i < this.lvlData.enemigos.length; i++) {
             const datos = this.lvlData.enemigos[i];
 
-            // calculamos su posición arriba a la derecha para que no se tapen entre ellos
-            const posX = this.scale.width - 100 - (i * 110);
-            const posY = 130;
+            const inicioX = 110;
+            const posY = 176;
+            const separacion = 75;
 
+            // el primer enemigo sale en inicioX y los siguientes hacia la derecha
+            const posX = inicioX + (i * separacion);
+            
         if (datos.tipo === "DiablilloPetreo") {
             const diablillo = new DiablilloPetreo(this, posX, posY);
+            this.mostrarInfoEnemigo(diablillo);
 
             if (datos.obstaculo) {
                 const x1 = datos.obstaculo[0];
@@ -177,6 +195,7 @@ export default class FinalScene extends Phaser.Scene {
         }
         else if (datos.tipo === "CuboLava") {
             const cubo = new CuboLava(this, posX, posY);
+            this.mostrarInfoEnemigo(cubo);
 
             if (datos.obstaculo) {
                 cubo.invocaObstaculo(datos.obstaculo[0], datos.obstaculo[1]);
@@ -184,6 +203,7 @@ export default class FinalScene extends Phaser.Scene {
         }
         else if (datos.tipo === "DiabloMarchito") {
             const marchito = new DiabloMarchito(this, posX, posY);
+            this.mostrarInfoEnemigo(marchito);
 
             if (datos.obstaculo) {
                 marchito.invocaObstaculo(datos.obstaculo[0], datos.obstaculo[1]);
@@ -191,6 +211,7 @@ export default class FinalScene extends Phaser.Scene {
         }
         else if (datos.tipo === "DiabloLaura") {
             const laura = new DiabloLaura(this, posX, posY);
+            this.mostrarInfoEnemigo(laura);
 
             if (datos.obstaculo) {
                 laura.invocaObstaculo(datos.obstaculo[0], datos.obstaculo[1]);
@@ -396,6 +417,8 @@ export default class FinalScene extends Phaser.Scene {
                     this.metaScore = Math.max(0, this.metaScore - Math.ceil(pinsThrownThisLaunch / 2));
                 }
 
+                const stats = this.registry.get("statsPartida");
+
                 if (this.throws % 2 == 0) {
 
                     if (currentDownPins == this.pinAmount) {
@@ -403,6 +426,7 @@ export default class FinalScene extends Phaser.Scene {
                         this.pManager.resetPins();
                         this.pinsUpLastTurn = this.pinAmount;
 
+                        if (stats) stats.plenos++; //pleno
                         this.ScoreDisplay.NewSet(result.score, true);
                     }
                     else {
@@ -417,6 +441,9 @@ export default class FinalScene extends Phaser.Scene {
                     this.throws++;
                     this.pManager.resetPins();
                     this.pinsUpLastTurn = this.pinAmount;
+
+                    if (currentDownPins == this.pinAmount && stats) {
+                        stats.semiplenos++; }// semi
 
                     this.ScoreDisplay.AddScoreToExistinSet(
                         result.score,
@@ -508,13 +535,38 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     //Checkeamos la victoria
-    levelPassed(){
-        this.add.text(this.scale.width/2, 180, "¡Nivel superado!", { font: "36px Arial", fill: "#ffffff" }).setOrigin(0.5);
+    levelPassed()
+    {
+        const monedasBase = this.lvlData.monedas || 3;
+        const bonusBolas = Math.max(0, this.ballsLeft); // 1 moneda extra por cada bola que sobre 
+        const monedasGanadas = monedasBase + bonusBolas;
 
-        this.time.delayedCall(1500, () => {
+        this.inventario.modifyMoney(monedasGanadas);
+
+        // actualizamos stats para pines de azufre
+        const stats = this.registry.get("statsPartida");
+        if (stats) {
+            stats.puntosTotales += this.getTotalScore();
+            stats.nivelesCompletados += 1;
+        }
+
+        // mostramos mensaje en pantalla
+        this.add.text(this.scale.width / 2, 160, "¡Nivel superado!", {
+            font: "36px Arial",
+            fill: "#ffffff"
+        }).setOrigin(0.5);
+
+        this.add.text(this.scale.width / 2, 205, "+" + monedasGanadas + " monedas (" + monedasBase + " nivel + " + bonusBolas + " bolas sobrantes)", {
+            font: "20px Arial",
+            fill: "#facc15"
+        }).setOrigin(0.5);
+
+        this.time.delayedCall(2000, () => {
             const lvl = this.registry.get("level");
             if (lvl >= this.level.length - 1) {
-                console.log("¡Has ganado la partida!");
+                // convertimos victoria en pines de azufre
+                const azufre = this.finalizarPartidaYDarAzufre();
+
                 this.scene.start("MainMenu");
             } else {
                 this.registry.set("level", lvl + 1);
@@ -523,12 +575,51 @@ export default class FinalScene extends Phaser.Scene {
         });
     }
 
-    gameOver(){     
-        this.add.text(this.scale.width/2, 180, "¡Has perdido!", { font: "36px Arial", fill: "#ff6666" }).setOrigin(0.5);
+ gameOver() {
+    // sumamos los puntos que llevabamos en este nivel antes de qquedar sin bolas
+    const stats = this.registry.get("statsPartida");
 
-        this.time.delayedCall(1500, () => {
-            this.scene.start("MainMenu");
-        });
+    if (stats) 
+    {
+        stats.puntosTotales += this.getTotalScore();
+    }
+
+    const azufreGanado = this.finalizarPartidaYDarAzufre();
+
+    this.add.text(this.scale.width / 2, 160, "¡Has perdido!", {
+        font: "36px Arial",
+        fill: "#ff6666"
+    }).setOrigin(0.5);
+
+    this.add.text(this.scale.width / 2, 205, "Pines de azufre obtenidos: +" + azufreGanado, {
+        font: "22px Arial",
+        fill: "#fde047"
+    }).setOrigin(0.5);
+
+    this.time.delayedCall(2500, () => {
+        this.scene.start("MainMenu"); // derrota
+    });
+}
+
+
+
+    finalizarPartidaYDarAzufre() 
+    {
+        const stats = this.registry.get("statsPartida");
+        if (!stats) return 0;
+
+        const azufrePorPuntos = Math.floor(stats.puntosTotales / 100);
+        const azufrePorSemiplenos = stats.semiplenos * 1;
+        const azufrePorPlenos = stats.plenos * 3;
+        const azufrePorNiveles = stats.nivelesCompletados * 10;
+
+        const totalGanado = azufrePorPuntos + azufrePorSemiplenos + azufrePorPlenos + azufrePorNiveles;
+
+        // Guardamos el total acumulado en localStorage para que no se borre al cerrar el juego
+        const azufreActual = Number(localStorage.getItem("pinesAzufre")) || 0;
+        localStorage.setItem("pinesAzufre", azufreActual + totalGanado);
+
+        return totalGanado;
     }
 
     siguienteFase(){
@@ -584,7 +675,7 @@ export default class FinalScene extends Phaser.Scene {
     cinematica(xDesde, xHasta){
         this.camPista.centerOn(xDesde, 450);
         const velocidad = 0.8;
-        const duracion = Phaser.Math.Clamp(Math.abs(xHasta - xDesde) / velocidad, 800, 2500)
+        const duracion = Phaser.Math.Clamp(Math.abs(xHasta - xDesde) / velocidad, 800, 2500);
 
         //Esperamos un poco para que se vean donde estan los bolos
         this.time.delayedCall(800, () => { 
@@ -593,8 +684,23 @@ export default class FinalScene extends Phaser.Scene {
             //Cuando se completa el movimiento quita la intro
             this.camPista.once(Phaser.Cameras.Scene2D.Events.PAN_COMPLETE, () => { 
                 this.introActive = false;
-            })
+            });
+        });
+    }
+    // inf enemigos 
+    mostrarInfoEnemigo(enemigo) 
+    {
+        enemigo.setInteractive({ useHandCursor: true });
 
-        })
+        enemigo.on("pointerover", () => {
+            this.info.setText(enemigo.infoObstaculo);
+            this.globoText.setVisible(true);
+            this.info.setVisible(true);
+        });
+
+        enemigo.on("pointerout", () => {
+            this.info.setVisible(false);
+            this.globoText.setVisible(false);
+        });
     }
 }

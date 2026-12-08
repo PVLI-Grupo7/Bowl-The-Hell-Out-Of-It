@@ -18,8 +18,13 @@ export default class MainMenu extends Phaser.Scene {
 
         // inicializo el inventario en el registry para que asi se mantengan los datos y puntos de azufre 
         if (!this.registry.has("inventario")) {
-            this.registry.set("inventario", new Inventario());
-        }
+            const inv = new Inventario();
+            const azufreGuardado = Number(localStorage.getItem("pinesAzufre")) || 0;
+            if (azufreGuardado > 0 && inv.modifySulfur) {
+                inv.modifySulfur(azufreGuardado);
+            }
+        this.registry.set("inventario", inv);
+}
         const inventario = this.registry.get("inventario");
 
         this.add.text(20,20, "Pines de azufre: " + inventario.checkSulfur(),{
@@ -37,11 +42,45 @@ export default class MainMenu extends Phaser.Scene {
             padding: {x: 20, y: 10} // borde
         }).setOrigin(0.5).setInteractive({useHandCursor: true});
 
-        botonJugar.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
+        botonJugar.on("pointerup", () => {
             inventario.resetInventoryGame();
-            //Si es mammon suma 3 y sino nada
-            inventario.modifyMoney(this.registry.get("gameManager").getPasiva("monedasIniciales"));
-            this.registry.get("gameManager").startGame(this.registry);
+
+            const gM = this.registry.get("gameManager");
+            gM.startGame(this.registry);
+            inventario.modifyMoney(gM.getPasiva("monedasIniciales"));
+
+            this.registry.set("statsPartida", {
+                puntosTotales: 0,
+                plenos: 0,
+                semiplenos: 0,
+                nivelesCompletados: 0,
+                minibossDerrotados: 0,
+                azufreExtra: 0
+            });
+
+            this.registry.set("level", 0);
+            this.scene.start("FinalScene");
+            
+            if (gM) {
+                const desbloqueados = JSON.parse(localStorage.getItem("personajesDesbloqueados")) || ["petra"];
+                desbloqueados.forEach(id => gM.unlockPj(id));
+                const seleccionado = localStorage.getItem("personajeSeleccionado");
+                if (seleccionado && gM.isUnlocked(seleccionado)) {
+                    gM.selectPj(seleccionado);
+                }}
+
+            // si es Mammon suma 3 monedas iniciales y si no 0
+            inventario.modifyMoney(gM.getPasiva("monedasIniciales"));
+            gM.startGame(this.registry);
+
+            this.registry.set("statsPartida", {
+                puntosTotales: 0,
+                plenos: 0,
+                semiplenos: 0,
+                nivelesCompletados: 0
+            });
+
+            this.registry.set("level", 0);
             this.scene.start("FinalScene");
         });
 

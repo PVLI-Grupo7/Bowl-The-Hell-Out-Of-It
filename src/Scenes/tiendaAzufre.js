@@ -132,8 +132,14 @@ export default class tiendaAzufre extends Phaser.Scene {
                     this.gM.unlockPj(p.id);
                     this.gM.selectPj(p.id);
                     this.Dinero.setText("Pines de azufre: " + this.inventario.checkSulfur());
+
+                    localStorage.setItem("pinesAzufre", this.inventario.checkSulfur());
+                    const guardados = JSON.parse(localStorage.getItem("personajesDesbloqueados")) || ["petra"];
+                    if (!guardados.includes(p.id)) guardados.push(p.id);
+                    localStorage.setItem("personajesDesbloqueados", JSON.stringify(guardados));
+                    localStorage.setItem("personajeSeleccionado", p.id);
                 }
-                else console.log("No hay suficiente dinero");
+                else if (console.log("No hay suficiente dinero"));
 
                 this.actualizarSeleccion(personajes);
             });

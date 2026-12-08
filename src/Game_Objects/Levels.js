@@ -5,6 +5,8 @@ const Levels = [
         obstacles: 2,
         score: 10,
         largo: 3200,
+        monedas: 3,
+        largo: 1600,
         enemigos: [
             { tipo: "DiablilloPetreo", obstaculo: [350, 430, 500, 480, 15] }
         ]
@@ -14,6 +16,7 @@ const Levels = [
         lives: 3,
         obstacles: 3,
         score: 30,
+        monedas: 5,
         largo: 800,
         enemigos: [
             { tipo: "CuboLava", obstaculo: [380, 420] },
@@ -25,6 +28,7 @@ const Levels = [
         lives: 3,
         obstacles: 4,
         score: 40,
+        monedas: 7,
         largo: 800,
         enemigos: [
             { tipo: "DiabloLaura", obstaculo: [400, 450] },
@@ -36,6 +40,7 @@ const Levels = [
         lives: 3,
         obstacles: 5,
         score: 40,
+        monedas: 7,
         largo: 800,
         enemigos: [
             { tipo: "DiablilloPetreo", obstaculo: [300, 400, 450, 520, 15] },
@@ -47,6 +52,7 @@ const Levels = [
         lives: 3,
         obstacles: 7,
         score: 40,
+        monedas: 10,
         largo: 800,
         enemigos: [
             { tipo: "DiabloLaura", obstaculo: [340, 430] },
