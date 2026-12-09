@@ -251,6 +251,4 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         const inventario = this.sceneRef.registry.get("inventario");
         return inventario.returnBallSkinRotates();
     }
-
-
 }

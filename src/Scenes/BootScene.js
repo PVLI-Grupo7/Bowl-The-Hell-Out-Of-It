@@ -131,6 +131,9 @@ export default class BootScene extends Phaser.Scene {
             frameWidth: 32,
             frameHeight: 32
         });
+
+        this.load.image("derrota", "src/Game_Art/defeatScreen.png");
+        this.load.image("victoria", "src/Game_Art/winScreen.png");
     }
 
     create() {

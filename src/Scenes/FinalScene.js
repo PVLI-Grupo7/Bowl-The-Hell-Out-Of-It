@@ -570,6 +570,7 @@ export default class FinalScene extends Phaser.Scene {
         const azufre = this.obtenerAzufre(esUltimoNivel);
 
         this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre, esUltimoNivel);
+        this.add.image(0, 0, "victoria").setOrigin(0, 0).setScale(4, 4).setDepth(50);
     }
 
     gameOver() 
@@ -582,6 +583,7 @@ export default class FinalScene extends Phaser.Scene {
             const azufre = this.obtenerAzufre(true);
 
             this.mostrarResumen("¡HAS PERDIDO!", "#ff0000", puntos, 0, azufre, true);
+            this.add.image(0, 0, "derrota").setOrigin(0, 0).setScale(4, 4).setDepth(50);
     }
 
     mostrarResumen(titulo, colorTitulo, puntos, monedas, azufre, finPartida) 
