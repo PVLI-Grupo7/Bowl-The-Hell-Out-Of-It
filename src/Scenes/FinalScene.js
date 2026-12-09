@@ -402,7 +402,7 @@ export default class FinalScene extends Phaser.Scene {
     updateThrows(){
         const thrownBall = this.lastBall;
 
-        this.time.delayedCall(500, () => {
+        this.time.delayedCall(550, () => {
 
             const checkScore = (previousScore = 0, previousPins = 0) => {
 
@@ -486,7 +486,7 @@ export default class FinalScene extends Phaser.Scene {
         if (this.fases) 
         {
             // logica del boss final
-            this.textObjetivo.setText("Vida Satanás: " + remaining);
+            this.textObjetivo.setText("Vida Lucifer: " + remaining);
             if (remaining === 0) this.textObjetivo.setColor("#4ade80");
 
             if (this.firstTime && remaining === 0) {

@@ -9,7 +9,7 @@ Javier de Sala Rodríguez —> carta Inframundo
 
 Diego García Alonso —> carta Animal Crossing
 
-### Fecha de la última actualización --> 24/09/2026
+### Fecha de la última actualización --> 9/12/2026
 
 1 Descripción general.....................................................................................................2
 
@@ -76,8 +76,8 @@ Diego García Alonso —> carta Animal Crossing
 
 Es un juego donde el jugador lanza una bola de bolos por una pista dinámica llena de
 obstáculos y, al llegar al final de esta, debe derribar el máximo número de bolos posibles. El
-número de bolos que derribe le servirá para simultáneamente debilitar a demonios con el
-objetivo de derrotarlos a todos y escapar del infierno.
+número de bolos que derribe le servirá para simultáneamente alcanzar un objetivo de puntos
+impuesto por los demonios del infierno para derrotarlos a todos y escapar del infierno.
 
 ## 1.2 Género
 
@@ -89,12 +89,14 @@ estrategia y de habilidad mecánica.
 Tras una bolista, Petra, hacer trampas en la final de una competición de bolos, es
 condenada al infierno de los bolos. Ahí, deberá pagar su castigo lanzando bolas de bolos
 que tendrán que recorrer una pista llena de obstáculos hasta impactar en los bolos que se
-encontrarán al final de esta. Los bolos que Petra derribe le ayudarán a derrotar a los
-diferentes habitantes del infierno y al propio diablo para tener la oportunidad de regresar.
+encontrarán al final de esta. Los bolos que Petra derribe le ayudarán a derrotar a superar
+una puntuacion impuesta por los diferentes habitantes del infierno y al propio diablo 
+para tener la oportunidad de regresar.
 
 ## 1.4 Características principales
 
-- Derrotar enemigos cada vez más fuertes hasta llegar al jefe final
+- Superar un objetivo de bolos derribados impuesto por los diferentes habitantes 
+  del infierno y derrotar al jefe final
 - Mejorar tu build mediante elecciones de equipamiento 
 - Dominar poco a poco la mecánica de los bolos para ser más fuerte en el combate 
 
@@ -104,7 +106,7 @@ diferentes habitantes del infierno y al propio diablo para tener la oportunidad 
 El principal objetivo es llegar hasta el nivel final del juego y derrotar al diablo… Lo que
 significa que para lograrlo hay que superar múltiples niveles con enemigos de todo tipo
 aprendiendo a lidiar con cada situación con tus herramientas.
-Para superar un nivel tendrás que vencer enemigos y para cada ataque tendrás que
+Para superar un nivel tendrás que alcanzar una puntuación y para cada ataque tendrás que
 conseguir derribar unos bolos lanzando la bola por la pista que cambia dinámicamente en
 función de los enemigos del encuentro. Si el jugador se queda sin bolas y no ha logrado
 superar la puntuación propuesta, perderá la partida.
@@ -112,9 +114,9 @@ superar la puntuación propuesta, perderá la partida.
 
 ## 2.2 Core loops
 
-El bucle de juego consiste en entrar en combate, jugar a los bolos para atacar y derrotar a
-los enemigos y luego llegar a una tienda y conseguir mejoras antes de llegar al siguiente
-enfrentamiento.
+El bucle de juego consiste en entrar en combate, jugar a los bolos para superar la puntuacion
+impuesta por los enemigos,  derrotarlos y luego llegar a una tienda y conseguir mejoras 
+antes de llegar al siguiente enfrentamiento.
 
 # 3 Personaje jugador
 
@@ -136,10 +138,11 @@ diferentes habitantes del infierno y al propio diablo para tener la oportunidad 
 ## 3.2 Métricas
 
 La pantalla se divide horizontalmente en mitad y mitad. La superior es una vista en perfil de
-la protagonista en la izquierda y los enemigos a la derecha. La inferior es una vista
-top-down de la pista de bolos para que el jugador pueda observar por completo la pista.
-El movimiento de la bola es continuo y tiene la capacidad de moverse a lo largo de la pista
-entera, acotada por esta misma. El jugador no dispone de movimiento y se queda fijo en su
+la protagonista y los enemigos ambos a la izquierda. En la parte derecha se podrá observar 
+el carril de bolas de bolos y justo encima de los enemigos encontraremos el contador de puntos.
+La inferior es una vista top-down de la pista de bolos para que el jugador pueda observar por 
+completo la pista. El movimiento de la bola es continuo y tiene la capacidad de moverse a lo largo 
+de la pista entera, acotada por esta misma. El jugador no dispone de movimiento y se queda fijo en su
 posición en pantalla.
 Cada bola de bolos contará con estadísticas como su velocidad de disparo, velocidad en los
 medidores de lanzamiento y su puntuación por bolo.
@@ -188,43 +191,18 @@ obstáculos.
 Obstáculos o efectos en casillas singulares.
 
 - Rocas: Obstruyen el camino para el jugador y le obligan a esquivarlas. En caso de
-que una bola impacte contra una roca, ésta se frena un montón y rebotará, en caso
-de que sea una bola pesada la roca será destrozada sin causarle nada a la bola. Las
-rocas también pueden ser afectadas por efectos del aura de algunas bolas.
+que una bola impacte contra una roca, ésta se frena un montón y rebotará. 
 
-- Magma: Si la bola pasa por encima del magma, incinera los primeros bolos que esta
-toca. Esto hace que no cuenten hacia la puntuación del tiro. La cantidad de bolos
-incinerados dependerá de cuánto peso tenga la bola, a mayor peso más bolos
-incinerados, con bolas pesadas pudiendo llegar a quemar 5 bolos.
-
-- Barra de fuego: Una línea de fuego que gira fijada a un eje. Si la bola toca el fuego,
-se quema y el lanzamiento es anulado
+- Magma: Si la bola pasa por encima del magma, incinera los 2 primeros bolos que esta
+toca. Esto hace que no cuenten hacia la puntuación del tiro.
 
 - Arena de almas: Cubre una zona de la pista la cual aumenta la fricción de la bola
 con la pista haciendo que esta frene más rápido, el aumento de fricción es
-proporcional al peso de la bola, con un aumento de la fricción del 20% para bolas
-ligeras, 40% para bolas de peso medio y 60% para bolas pesadas.
+de un 50%.
 
-- Vacío de aura: Una casilla que solo puede ser evitada por la bola con aura perezosa,
-si una bola toca esta casilla la siguiente perderá su aura volviéndola una bola base,
-tras ser tocada esta casilla desaparecerá hasta el siguiente set donde reaparece,
-además no tiene colisión por lo que las bolas la atraviesan.
-Efectos globales de toda la pista.
-
-- Cambio de forma: En la presencia de algunos enemigos la pista podrá cambiar de
-forma, desde alargarse hasta tener giros.
-
-- Canales o gutters: La pista tendrá a sus laterales unos canales donde la bola podrá
-caer terminando con el tiro instantáneamente.
-
-- Barreras: En caso de que no haya un enemigo que active los gutters, la pista contará
-con paredes o barreras en sus laterales para permitir el rebote de la bola contra
-estas.
-
-- Viento: En toda la pista hay una corriente de aire que puede acelerar o desacelerar
-la bola más allá de desviarla, el viento en diferentes zonas de la pista tendrá
-sentidos distintos, el viento afectará más o menos dependiendo del peso de la bola y
-tamaño.
+- Vacío de aura: Si una bola toca esta casilla la siguiente perderá su aura volviéndola 
+una bola base, tras ser tocada esta casilla desaparecerá hasta el siguiente set donde 
+reaparece, además no tiene colisión por lo que las bolas la atraviesan.
 
 ## 4.3 Puntuación
 
@@ -253,29 +231,17 @@ donde su progreso en partida se convierte en pines de azufre. Estos pines le ser
 jugador para comprar y desbloquear nuevos personajes en la tienda del menú principal.
 Conversión de puntuación: 1 pin de azufre cada 100 puntos en partida.
 Además, por cada semipleno logrado, se sumará un pin de azufre y por cada pleno 3.
-Si derrotamos a un miniboss (ej: caracol inmortal) obtendremos 5 pines de azufre, y si nos
-pasamos un nivel completo, 10 pines.
-
+Si nos pasamos un nivel completo, 10 pines.
 
 ## 4.5 Equipamiento
 
 Todo equipamiento viene dado por bolas o pines con efectos variados. En el caso de los
 pines, uno de los 10 pines será reemplazado al azar por aquel con efecto especial, y los
 pines no pueden tener más de un efecto al mismo tiempo.
-Las bolas están limitadas a la capacidad del rail de bolas y cuentan con un tamaño, un peso
+Las bolas están limitadas a la capacidad del rail de bolas y cuentan con un tamaño
 y su aura.
 
-### 4.5.1 Variaciones de bolas básicas
-
-*Generalmente el peso y el tamaño son proporcionales
-● Tamaño: las bolas pueden ser medianas con un tamaño de 1 unidad, pequeñas con
-un tamaño de 0.75 unidad y grandes con un tamaño de 1.33 de unidad.
-● Peso: las bolas pueden tener un peso mediano con el cual las interacciones serán
-neutras, un peso ligero donde algunas interacciones son favorables y otras
-desventajosas y un peso pesado con el cual las interacciones ventajosas y negativas
-cambian, los cambios son mencionados en las secciones de obstáculos.
-
-### 4.5.2 Tipos de bolas según sus auras.
+### 4.5.1 Tipos de bolas según sus auras.
 
 - Bola base: La primera bola de la que dispondremos en el gameplay. No tiene ningún
 efecto adicional.
@@ -301,7 +267,7 @@ equivalente al doble de su tamaño original.
 - Bola lujuriosa: Esta bola tras ser lanzada esperará un tiempo y tras esto se acelerará
 y dejará un rastro por un instante en el que las futuras bolas también se acelerarán.
 
-### 4.5.3 Tipos de Pines
+### 4.5.2 Tipos de Pines
 
 - Pin común: El primer pin del cual dispondremos en el gameplay. No tiene ningún
 efecto adicional.
@@ -326,14 +292,13 @@ para superar un enfrentamiento y le sobran bolas en el rail estas añadirán un 
 bonus de monedas a la ganancia total.
 
 Entre etapas de enfrentamiento de vez en cuando habrá una tienda, esta pantalla tendrá la
-misma disposición que un enfrentamiento con los personajes arriba y la pista de bolos
-abajo, la única diferencia es que en la tienda tendrás bolas de bolos normales infinitas, y en
-vez de pines y obstáculos estarán los objetos a comprar con su precio, si el jugador desea
+siguiente disposición: el personaje seleccionado en arriba izquierda y la pista de bolos
+a la derecha de este, la única diferencia es que en la tienda tendrás bolas de bolos normales infinitas, 
+y en vez de pines y obstáculos estarán los objetos a comprar con su precio, si el jugador desea
 comprarlos deberá lanzarse la bola de bolos, tras esta impactar contra un artículo se frenará
-terminando la tirada, en caso de tener las monedas, este artículo se comprará y la zona
-donde estaba el objeto comprado pasará a ser una salida.
+terminando la tirada, en caso de tener las monedas, este artículo se comprará y si no, saldrá un aviso.
 
-Se le ofrece una bola y un pin al azar los cuales cuestan 4 monedas aunque tienen un 15%
+Se le ofrece un aura para sus bolas y un pin al azar los cuales cuestan 4 monedas aunque tienen un 15%
 de estar rebajados a la mitad.
 
 Además en la tienda tendrás la opción de renovar los objetos a la venta, para esto lanzamos
@@ -399,42 +364,32 @@ Todos los efectos de pista son permanentes
 | Diablillo de pacotilla pétreo | Un enemigo que coloca dos casillas de piedras en la pista. |
 | Cubo de lava | Una criatura que convive en el infierno la cual crea casillas de magma en la pista. |
 | Diablo marchito | Conjura arena de almas que cubre secciones de la pista |
-| Espirítu de fuego | Esta criatura invoca una barra de fuego giratoria |
 | Diablo laura | Este demonio beta crea una casilla de vacío de aura en la pista |
-| Gran espíritu de viento | Aplica el efecto de pista de viento |
-| Demonio de la caída | Este gran demonio aplica el efecto de pista de canales o gutters |
-| El caracol inmortal (mini boss?) | Aplica el efecto de pista de cambiar la forma y le da a la pista una forma elíptica con la bola partiendo desde el medio de la elipsis y los bolos al final de esta. |
-| Lucifer (Boss final) prototipo | Este demonio será capaz de hacer que tengas que derrotarlo tres veces, tendrás que alcanzar un puntaje y cuando lo alcances recuperarás tus bolas y la pista cambiará. En cada fase la forma de la pista cambiará junto al resto de enemigos del encuentro La primera pista tendrá forma de serpiente.
+| Lucifer (Boss final) | Consiste en un combate dividido en varias fases seguidas a lo largo de una misma 
+pista muy larga. En lugar de tener una puntuación objetivo normal, el jefe cuenta con una barra de vida 
+en cada fase que vamos reduciendo al sumar puntos derribando bolos, disponiendo de un número limitado de 
+bolas para lograrlo.
 
- ![SERPIENTE44](image-3.png)
- 
- La segunda tendrá forma de estrella invertida de 5 puntas, la bola de una punta y tendrá que dar toda la vuelta rebotando para llegar a la misma punta por el otro lado 
- 
- ![ESTRELLA67](image-4.png)
- 
-  Y la última pista parecerá una pista normal solo que los bolos no estarán y cuando lances la bola y esta llegue al final de la pista la cámara empezará a seguir a la bola mostrando que la pista es exageradamente larga. |
+Cada vez que vacías su vida en una fase, avanzas por la pista hacia la siguiente: los bolos se colocan más adelante, tu punto de lanzamiento se mueve hasta donde estaban los bolos anteriores, recuperas tus bolas y empieza el nuevo tramo con otra barra de vida. Mientras queden fases por delante hay una pared detrás de los bolos para que la bola no siga avanzando antes de tiempo, la cual desaparece en la última fase. Si superas todas las fases derrotas a Satanás y ganas la partida; si te quedas sin bolas en cualquiera de ellas, pierdes.|
 
 # 6 Interfaz
 ## 6.1 Cámara
 
 La pantalla va a estar dividida horizontalmente en dos. En la parte superior podremos
-observar a Petra y a los enemigos en una vista lateral 2D y en la parte de abajo la pista de
-obstáculos y el derribe de los bolos desde una perspectiva top down. La parte de arriba y
-algunos detalles de abajo actúan casi como una interfaz por lo que son estáticos y no se
-mueven en ningún momento, pero la cámara que muestra la pista de bolos podrá tener un
-mayor o menor zoom para que entre toda la pista, o en caso del jefe final seguir a la bola.
+observar a Petra, a los enemigos, al marcador de puntos y al raíl de bolas en una vista 
+lateral 2D y en la parte de abajo la pista de obstáculos y el derribe de los bolos desde 
+una perspectiva top down. La parte de arriba y algunos detalles de abajo actúan casi como 
+una interfaz por lo que son estáticos y no se mueven en ningún momento, pero la cámara que 
+muestra la pista de bolos podrá tener un mayor o menor zoom para que entre toda la pista, 
+o en caso del jefe final seguir a la bola.
 
 ## 6.2 HUD
 
 El jugador puede observar su puntaje y el puntaje al cual debe de llegar en la parte superior
 central de la pantalla, estilizado al igual que en una bolera. En la parte inferior, en el sistema
-de devolución de bolas de bolos, el jugador puede ver las siguientes 5 bolas que lanzará
-además de ver el número de bolas restantes en el rail. Además de esto habrá una pantalla
-de bolera abajo que normalmente no mostrará nada, pero si el jugador pone su cursor
-encima de algo, este panel mostrará la info del objeto, el nombre y el efecto del enemigo,
-las stats y el aura de una bola, lo mismo para los pines, y los obstáculos de la pista. (Quizás
-podemos poner animaciones raras en la pantalla como las que hay en las boleras cuando
-metes un pleno)
+de devolución de bolas de bolos, el jugador puede ver las siguientes bolas que lanzará
+además de ver el número de bolas restantes en el rail. Además de esto, si el jugador pone su cursor
+encima de algo, aparecerá un panel que mostrará la info del objeto, el nombre y el efecto del enemigo.
 
 ## 6.3 Menús
 ### 6.3.1 Menú principal
@@ -444,6 +399,8 @@ Contiene lo siguiente:
 - Botón para empezar una partida: empieza una partida completamente nueva
 - Botón de ajustes: entra en el menú de ajustes
 - Botón de tienda de personajes
+- Botón de menú de desbloqueo de skins
+- Botón de reiniciar skins
 
 ### 6.3.2 Menú de pausa y ajustes
 
@@ -456,13 +413,9 @@ Está compuesto por tres botones:
 partida en la que se encuentra. Este botón, al ser pulsado, desplegará una ventana
 emergente con un mensaje de confirmación, para evitar clicks accidentales de parte
 del jugador.
+- Créditos: Los nombres del equipo de desarrollo del juego
+- Configuración: Para mutear los efectos de sonido y la música del juego
 
-Además de estos botones habrá sliders para audio y espacio para otros ajustes en caso de
-ser necesarios.
-
-- Slider de volumen principal: controla el volumen general del juego.
-- Slider de volumen efectos: controla el volumen de todo menos la música.
-- Slider de volumen música: controla el volumen de la música
 
 ### 6.3.3 Menú de derrota
 
@@ -487,9 +440,10 @@ pines de azufre que tiene y los requeridos para desbloquear el personaje que sel
 
 # 7 Experiencia de Juego
 
-Al iniciar el juego el jugador se encuentra con el menú principal desde el cual puede ir al
-menú de opciones o iniciar la partida. En el momento donde el jugador presiona el botón de
-“iniciar partida” comenzará el juego, con una pequeña introducción a nuestro protagonista y
+Al iniciar el juego el jugador se encuentra con el menú principal desde el cual puede iniciar
+la partida, visitar las tiendas de skins y personajes o ir al menú de ajustes.
+En el momento donde el jugador presiona el botón de
+“jugar" comenzará el juego, con una pequeña introducción a nuestro protagonista y
 un tutorial de la mecánica de lanzamiento. Aquí Petra es pillada haciendo trampas y es
 enviada al infierno. Cae en una bolera e inmediatamente se tiene que enfrentar a
 contrincantes en un torneo de bolos
@@ -502,7 +456,7 @@ igual si el jugador no derriba ni un solo bolo)
 Queremos que el jugador vaya poco a poco mejorando en el minijuego de lanzar la pelota, y
 poco a poco aprendiendo los efectos de los diferentes enemigos, bolas y pines.
 No se espera que el jugador pueda completar el juego en su primer intento.
-Se busca fomentar que el jugador tenga que adquirir tanto bolas como bolos y que si intenta
+Se busca fomentar que el jugador tenga que adquirir tanto auras como bolos y que si intenta
 hacer una build solo pillando uno de los dos elementos tenga menos posibilidades de ganar.
 Parte del espíritu del juego es causar muchos altos y bajos, para ello hay efectos negativos
 hasta en las propias bolas pero sistemas como el de plenos y semiplenos permitirán dar la
