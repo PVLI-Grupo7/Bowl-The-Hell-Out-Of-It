@@ -2,14 +2,10 @@ const Levels = [
     // NIVEL 0
     {
         lives: 3,
-        obstacles: 2,
+        obstacles: 0,
         score: 10,
-        largo: 3200,
-        monedas: 3,
-        largo: 1600,
-        enemigos: [
-            { tipo: "DiablilloPetreo", obstaculo: [350, 430, 500, 480, 15] }
-        ]
+        largo: 800,
+        monedas: 5
     },
     // NIVEL 1
     {

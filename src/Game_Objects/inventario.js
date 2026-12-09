@@ -138,4 +138,12 @@ export default class Inventario{
             this.saveRotation();
         }
     }
+
+    saveSelection(){
+        localStorage.setItem('skinSelected', this.currentBallSkin);
+    }
+
+    saveRotation(){
+        localStorage.setItem('rotatesSkin', this.ballSkinRotates);
+    }
 }

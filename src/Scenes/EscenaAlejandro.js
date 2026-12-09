@@ -402,8 +402,24 @@ export default class EscenaAlejandro extends Phaser.Scene {
         const separacion = 60;
         let indice = 0;
 
+        //Slots de inventario
+        for (let i = 0; i < this.inventarioMax; i++) {
+            let hueco = this.add.image(x + i * separacion - 3, y - 3, "slotInventario").setScale(3).setOrigin(0, 0);
+            this.contenedor.add(hueco);
+        }
+
         listaItems.forEach((item) => {
-            let auras = this.add.image(x + indice * separacion, y, item.textura, item.frame)
+            //Para dibujar la bola normal
+            let textura = item.textura;
+            let frame = item.frame;
+            let desplazamiento = 0;
+            if (item.frame == 0) {
+                textura = "Ball";
+                frame = item.colorFrame;
+                desplazamiento = 3;
+            }
+
+            let auras = this.add.image(x + indice * separacion + desplazamiento, y + desplazamiento, textura, frame)
                 .setScale(3)
                 .setOrigin(0, 0)
                 .setDepth(1)
