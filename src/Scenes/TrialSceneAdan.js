@@ -138,8 +138,9 @@ export default class EscenaBatalla extends Phaser.Scene {
         //this.ball = new NormalBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new CodiciaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
         //this.ball = new IraBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
-        this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
-        //this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 2, 100);
+        //this.ball = new LujuriaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, (position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
+        this.ball = new PerezaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 8);
+        //this.ball = new GulaBall(this, 100, 450, "Ball" ,Phaser.Math.Between(0, 15) , 50, 1);
 
         this.lastBall = this.ball.constructor;
 

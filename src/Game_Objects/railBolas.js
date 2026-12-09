@@ -2,12 +2,13 @@
 //al ser esto una imagen, tras añadir la variable del tipo de esta imagen y añadirla a la escena,
 //esta debe de tener las siguientes especificaciones para que se vea correctamente:
 //[nomVar].setScale(2).setOrigin(0.2, 0.5).setDepth(95);
-
+import BowlingBall from "./BowlingBall.js";
 export default class railBolas extends Phaser.GameObjects.Image{
-    constructor(scene, x, y, texture) {
+    constructor(scene, x, y, texture, ballskin) {
         super(scene, x, y, texture);
+        this.ballSkin = ballskin;
+        this.sceneRef = scene;
         this.scene.add.existing(this);
-        this.inventario = this.scene.game.registry.get("inventario");
 
         //contenedor en donde se van a guardar las imagenes
         this.contenedor = this.scene.add.container(x, y);
@@ -22,37 +23,49 @@ export default class railBolas extends Phaser.GameObjects.Image{
         this.globoText.setFlipX(true);
         this.globoText.setVisible(false);
 
-        this.mostrarRail();
     }
 
-    //método que muestra los primeros 3 items en pantalla, se debe de llamar para que se actualize
-    mostrarRail(){
+    //método que muestra los primeros 3 items en pantalla, se debe de llamar para que se actualize, se le pasa la lista de bolas para que muestre las tres siguientes de esa lista
+    mostrarRail(listaDeBolas) {
+        const itemlist = listaDeBolas;
         this.contenedor.removeAll(true);
-        const primeros = this.inventario.items.slice(0, 3);
+
+        const primeros = itemlist.slice(0, 3);
         const padding = 5;
 
         primeros.forEach((item, i) => {
-            const img = new Phaser.GameObjects.Image(this.scene, i * 40, -5, item.textura, item.frame);
-            img.setInteractive();
-            img.setScale(3).setDepth(90);
 
-            //te muestra la info acerca del item. Además, crea el globo de texto dependiendo del tamaño del texto
-            img.on("pointerover", () => {
+            // Contenedor individual para cada bola
+            const bola = new BowlingBall(this.sceneRef,i * 40, -5, "Ball",item.colorFrame,30,2,3,item.auraFrame,this.ballSkin,true);
+
+
+            // Interactividad
+            bola.setSize(36, 36);
+            bola.setInteractive();
+
+            bola.on("pointerover", () => {
                 this.info.setText(item.info);
-                const padx = this.contenedor.x + img.x - this.info.width;
-                const pady = this.contenedor.y + img.y - 60;
+
+                const padx = this.contenedor.x + bola.x - this.info.width;
+                const pady = this.contenedor.y + bola.y - 60;
+
                 this.info.setPosition(padx, pady + 20).setVisible(true);
 
-                this.globoText.setDisplaySize(this.info.width * 1.3 + padding * 2, this.info.height * 2 + padding * 2)
-                this.globoText.setPosition(this.info.x - 50, pady + 45).setVisible(true);
+                this.globoText
+                    .setDisplaySize(
+                        this.info.width * 1.3 + padding * 2,
+                        this.info.height * 2 + padding * 2
+                    )
+                    .setPosition(this.info.x - 50, pady + 45)
+                    .setVisible(true);
             });
 
-            img.on("pointerout", () => {
+            bola.on("pointerout", () => {
                 this.info.setVisible(false);
                 this.globoText.setVisible(false);
             });
 
-            this.contenedor.add(img);
+            this.contenedor.add(bola);
         });
     }
 }

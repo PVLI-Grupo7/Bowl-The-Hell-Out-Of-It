@@ -7,16 +7,23 @@ export default class Inventario{
         this.dinero = dinero;
         this.sulfur = 0;
         this.loadSulfur();
+        this.currentBallSkin = 0;
+        this.ballSkinRotates = true;
+
+        this.loadRotation();
+        this.loadSelection();
     }
 
+
     // Añadir item
-    addItem(id){
+    addItem(id,color = null){
         const item = buscarItem(id);
         if (item.textura == "Aura"){
+            if(color != null)item.colorFrame = color;
+            else item.colorFrame = Phaser.Math.Between(0, 15);
             this.items.push(item);   // { id, frame, info, textura }
         }
-        else 
-            this.invPines.push(item)
+        else this.invPines.push(item)
     }
 
     // Consultar si un item está en el inventario, devuelve true o false
@@ -75,13 +82,60 @@ export default class Inventario{
     //Reinica el inventario para comenzar una nueva partida
     resetInventoryGame(){
         this.dinero = 0;
-        this.items.forEach(item => {
-            this.removeItem(item);
-        });
-
-        this.invPines.forEach(item =>{
-            this.removeItem(this.invPines);
-        });
         this.items.length = 0;
+        this.invPines.length = 0;
+    }
+
+    setBallSkin(number){
+        this.currentBallSkin = number;
+    }
+
+    returnBallSkin(){
+        return this.currentBallSkin;
+    }
+
+    setBallSkinRotates(a){
+        this.ballSkinRotates = a;
+    }
+
+    returnBallSkinRotates(){
+        return this.ballSkinRotates;
+    }
+
+    getRandomItems(){
+        const itemsAleatorios = [...this.items];
+
+        for (let i = itemsAleatorios.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [itemsAleatorios[i], itemsAleatorios[j]] =[itemsAleatorios[j], itemsAleatorios[i]];
+        }
+
+        return itemsAleatorios;
+    }
+
+    gastarSulfur(cantidad) {
+        if (this.sulfur < cantidad) return false;
+
+        this.sulfur -= cantidad;
+        this.saveSulfur();
+        return true;
+    }
+
+    loadSelection(){
+        const read = localStorage.getItem('skinSelected');
+        if(read) this.currentBallSkin = read;
+        else{
+            this.currentBallSkin = 0;
+            this.saveSelection();
+        }
+    }
+
+    loadRotation(){
+        const read = localStorage.getItem('rotatesSkin');
+        if(read !== null) this.ballSkinRotates = read;
+        else{
+            this.ballSkinRotates = false;
+            this.saveRotation();
+        }
     }
 }

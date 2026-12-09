@@ -52,6 +52,16 @@ export default class GameManager{
         return this.bolaInicial[this.pj];
     }
 
+    getBolaInicialID(){
+        let id = this.bolaInicial[this.pj];
+        switch(id){
+            case "NormalBall": return "Bnom";
+            case "GulaBall": return "Bgul";
+            case "CodiciaBall":return "Bcod";
+            case "IraBall": return "Bira"
+        }
+    }
+
     saveGame(){
         localStorage.setItem("desbloqueados", JSON.stringify(this.pjUnlocked));
         localStorage.setItem("tutorial", JSON.stringify(this.tutorialFirstTime));

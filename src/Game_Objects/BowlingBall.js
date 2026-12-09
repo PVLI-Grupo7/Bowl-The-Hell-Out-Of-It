@@ -1,14 +1,18 @@
 export default class BowlingBall extends Phaser.GameObjects.Container{
-    constructor(scene, x, y, texture, frame, radious, weight = 2, lives = 3, aura = 0){
+    constructor(scene, x, y, texture, frame, radious, weight = 2, lives = 3, aura = 0, skin = 1, inactive = false){
         super(scene, x, y);
         
         this.sceneRef = scene;
         this.scene.add.existing(this);
+        this.inactive = inactive;
 
         //Fisicas y config del body
-        scene.physics.add.existing(this);
-        this.body.setCircle(radious/2, -radious/2, -radious/2);
-        this.body.setBounce(0.75);
+        if (!this.inactive){
+            scene.physics.add.existing(this);
+            this.body.setCircle(radious/2, -radious/2, -radious/2);
+            this.body.setBounce(0.75);
+        }
+
         
         //Apariencia de la bola
         
@@ -38,60 +42,76 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         }
         else this.add([this.ball]);
 
+        this.skin = skin;
+        if (this.skin != 0){
+            this.skinImage = this.scene.add.sprite(0,0,"BallSkins", this.skin).setOrigin(0.5, 0.5).setDisplaySize(radious*1.8,radious*1.8);
+            this.skinImage.setDepth(300);
+            this.add(this.skinImage);
+            this.skinRotates = this.getSkinRotation()
+        }
 
-        //Propiedades de la bola (En el futuro quizas tenga un constructor masivo donde se le pasen todas sus propiedades)
-        //Peso, ligero = 1, medio = 2, pesado = 3
-        this.weight = weight;
+        if (!this.inactive){
+            //Propiedades de la bola (En el futuro quizas tenga un constructor masivo donde se le pasen todas sus propiedades)
+            //Peso, ligero = 1, medio = 2, pesado = 3
+            this.weight = weight;
 
-        this.hasAlreadyBeenThrown = false;
+            this.hasAlreadyBeenThrown = false;
 
-        this.lives = lives;
+            this.lives = lives;
+            
+            //Guardamos la pos inicial
+            this.startX = x;
+            this.startY = y;
+            // Velocidad a la que sale disparada
+            // this.startSpeed = 500;
+            //Usualmente le pongo como 0.2 de friccion
+            this.friction = 0.2;
+            //Velocidad de giro segun su velocidad
+            this.spinSpeed = 2;
+
+            //Variables
+            this.arrowAmplitude = 0.5;
+            this.arrowOSpeed = 0.003;
+            this.powerOSpeed = 0.004;
+            this.stage = 0;
+            this.maxSpeed = 800;
+            //Inputs
+            scene.input.on("pointerdown", this.onClick, this);
+            scene.events.on("pause", this.pauseSound, this);
+            scene.events.on("resume", this.resumeSound, this);
+            // Flechas
+            this.arrow = scene.add.image(this.x + 18, this.y, "direction_arrow").setOrigin(0, 0.5).setFlipX(true).setDisplaySize(90,35);
+            this.powerFull = scene.add.image(this.x - 50, this.y  + 60 , "full_powerBar").setDisplaySize(12,150).setOrigin(0.5, 1).setVisible(false);
+            this.powerEmpty = scene.add.image(this.x - 50, this.y  + 60 , "empty_powerBar").setDisplaySize(12,150).setOrigin(0.5, 1).setVisible(false);
+
+            //SONIDO
+            // Bola rodando
+            this.rollingSound = this.scene.sound.add("bola_rodando", {loop: true});
+        }
         
-        //Guardamos la pos inicial
-        this.startX = x;
-        this.startY = y;
-        // Velocidad a la que sale disparada
-        // this.startSpeed = 500;
-        //Usualmente le pongo como 0.2 de friccion
-        this.friction = 0.2;
-        //Velocidad de giro segun su velocidad
-        this.spinSpeed = 2;
-
-        //Variables
-        this.arrowAmplitude = 0.5;
-        this.arrowOSpeed = 0.003;
-        this.powerOSpeed = 0.004;
-        this.stage = 0;
-        this.maxSpeed = 800;
-        //Inputs
-        scene.input.on("pointerdown", this.onClick, this);
-        scene.events.on("pause", this.pauseSound, this);
-        scene.events.on("resume", this.resumeSound, this);
-        // Flechas
-        this.arrow = scene.add.image(this.x + 18, this.y, "direction_arrow").setOrigin(0, 0.5).setFlipX(true).setDisplaySize(90,35);
-        this.powerFull = scene.add.image(this.x - 50, this.y  + 60 , "full_powerBar").setDisplaySize(12,150).setOrigin(0.5, 1).setVisible(false);
-        this.powerEmpty = scene.add.image(this.x - 50, this.y  + 60 , "empty_powerBar").setDisplaySize(12,150).setOrigin(0.5, 1).setVisible(false);
-
-        //SONIDO
-        // Bola rodando
-        this.rollingSound = this.scene.sound.add("bola_rodando", {loop: true});
 
     }
 
     update(time,delta){
 
-        if (!this.active || !this.body) {
+        if (this.inactive || !this.active || !this.body) {
             return;
         }
         //Metodo para aplicar el movimiento
         this.updateMovement(delta);
 
         //Giramos el sprite segun la velocidad
-        this.ball.angle += (this.spinSpeed * (delta /1000) * this.body.velocity.length());
+        this.spin((this.spinSpeed * (delta /1000) * this.body.velocity.length()));
 
 
         this.updateBars(time);
         
+    }
+
+    spin(angle){
+        this.ball.angle += angle;
+        if (this.skinRotates && this.skinImage)this.skinImage.angle += angle;
+    
     }
 
     updateMovement(delta){
@@ -143,31 +163,34 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
 
     //Se llama al hacer click
     onClick(){
-        if(this.stage == 0){
-            //Paramos la flecha y mostramos la de la fuerza
-            this.powerStartTime = this.scene.time.now;
-            
-            this.powerFull.setCrop(0, this.powerFull.height, this.powerFull.width, 0);
-            this.powerEmpty.setVisible(true);
-            this.powerFull.setVisible(true);
+        if (!this.inactive){
+            if(this.stage == 0){
+                //Paramos la flecha y mostramos la de la fuerza
+                this.powerStartTime = this.scene.time.now;
+                
+                this.powerFull.setCrop(0, this.powerFull.height, this.powerFull.width, 0);
+                this.powerEmpty.setVisible(true);
+                this.powerFull.setVisible(true);
 
-            this.stage++;
-        }else if(this.stage == 1){
-            this.scene.sound.play("Lanzamiento_bola");
-            //Al lanzar pierde una "vida"
-            this.lives--;
-            // Cuando se lanza la bola, no queremos ver mas las flechas
-            this.arrow.setVisible(false);
-            this.powerEmpty.setVisible(false);
-            this.powerFull.setVisible(false);
-            //Calculamos la velocidad 
-            const vx = Math.cos(this.arrow.rotation) *  this.power * this.maxSpeed;      
-            const vy = Math.sin(this.arrow.rotation) * this.power * this.maxSpeed;
-            this.body.setVelocity(vx, vy);
-            this.stage++;
+                this.stage++;
+            }else if(this.stage == 1){
+                this.scene.sound.play("Lanzamiento_bola");
+                //Al lanzar pierde una "vida"
+                this.lives--;
+                // Cuando se lanza la bola, no queremos ver mas las flechas
+                this.arrow.setVisible(false);
+                this.powerEmpty.setVisible(false);
+                this.powerFull.setVisible(false);
+                //Calculamos la velocidad 
+                const vx = Math.cos(this.arrow.rotation) *  this.power * this.maxSpeed;      
+                const vy = Math.sin(this.arrow.rotation) * this.power * this.maxSpeed;
+                this.body.setVelocity(vx, vy);
+                this.stage++;
 
-            this.hasAlreadyBeenThrown = true;
+                this.hasAlreadyBeenThrown = true;
+            }
         }
+
     }
 
     //Para pausar sonidos cuando se entra al menu de pausa(de moemnto solo el que rueda)
@@ -201,11 +224,15 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
             this.sceneRef.events.off("resume", this.resumeSound, this);
         }
 
-        this.rollingSound.stop();
-        this.rollingSound.destroy();
-        this.arrow.destroy();
-        this.powerEmpty.destroy();
-        this.powerFull.destroy();
+        if (this.rollingSound) {
+            this.rollingSound.stop();
+            this.rollingSound.destroy();
+        }
+
+        this.arrow?.destroy();
+        this.powerEmpty?.destroy();
+        this.powerFull?.destroy();
+
 
         super.destroy(fromScene);
     }
@@ -214,5 +241,16 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
         if (!this.hasAlreadyBeenThrown) return;
         this.body.velocity.scale(boost);
     }
+
+    getSkin(){
+        const inventario = this.sceneRef.registry.get("inventario");
+        return inventario.getSkin();
+    }
+
+    getSkinRotation(){
+        const inventario = this.sceneRef.registry.get("inventario");
+        return inventario.returnBallSkinRotates();
+    }
+
 
 }

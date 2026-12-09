@@ -6,6 +6,7 @@ import Inventario from '../Game_Objects/inventario.js';
 import Wall from "../Game_Objects/Wall.js"; 
 import ScoreBoard from "../Game_Objects/ScoreBoard.js";
 import Levels from "../Game_Objects/Levels.js";
+import railBolas from "../Game_Objects/railBolas.js";
 import { Roca, Magma} from "../Game_Objects/Obstaculos.js";
 //Todas las Bolas{
 import CodiciaBall from '../Game_Objects/Auras/BolaCodiciosa.js';
@@ -26,6 +27,11 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     create() {
+        //Referencia a la bola
+        this.ball = null;
+        this.ballColliders = [];
+        this.obstacleColliders = [];
+
         //imagen de fondo del nivel
         this.add.image(0, 0, "fondoNivel").setOrigin(0, 0);
         this.gM = this.registry.get("gameManager");
@@ -40,6 +46,21 @@ export default class FinalScene extends Phaser.Scene {
         this.player = new Player(this, 100, 100, personaje, this.inventario, 
             (score, acumulador = 0) => this.updateScore());   
         this.player.setScale(3);
+
+
+        //Variable que recuerda de forma local la skin selecionada
+        this.selectedBallSkin = this.inventario.returnBallSkin();
+        //Variable encargada de hacer una copia de la lista de las bolas
+        this.copiedBallList = this.inventario.getRandomItems();
+
+        console.log("Skin del inventario:", this.inventario.currentBallSkin);
+        console.log("Skin devuelta:", this.inventario.returnBallSkin());
+        console.log("Skin enviada al rail:", this.selectedBallSkin);
+
+        this.railBolas = new railBolas(this, 580, 200, "rail",this.selectedBallSkin);
+        this.railBolas.setScale(2).setOrigin(0.2, 0.5).setDepth(95);
+        this.railBolas.mostrarRail(this.copiedBallList);
+
             
         this.ScoreDisplay = new ScoreBoard(this,280,70);
         //Variable encargada de controlar cuando resetear los pines
@@ -231,11 +252,15 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     update(time, delta) {
+    
         if (!this.ball){
             if(!this.resolviendo && this.firstTime && !this.introActive)  
                 this.createNewBall();
             return;
         }
+
+        if (!this.ball.active || !this.ball.body) return;
+
         
         this.ball.update(time, delta);
 
@@ -277,15 +302,11 @@ export default class FinalScene extends Phaser.Scene {
 
     //logica bola
     createNewBall() {
+        const balldata = this.copiedBallList[0];
         //Elegimos la clase de la bola, depende del personaje
-        let BallClass;
-        if(this.firstBall){
-            this.firstBall = false;
-            BallClass = this.ballsClasses[this.gM.getBolaInicial()]
-        }
-        else BallClass = NormalBall;
+        const BallClass = this.buscarClaseBola(balldata.id);
 
-        this.ball = new BallClass(this, this.ballStartX, 450, "Ball", Phaser.Math.Between(0,15), 50, 2, 100);
+        this.ball = new BallClass(this, this.ballStartX, 450, "Ball", balldata.colorFrame, 50, 2, 3, this.selectedBallSkin);
         this.lastBall = this.ball.constructor;
 
         //Al principio la camara no sigue a la bola
@@ -350,12 +371,12 @@ export default class FinalScene extends Phaser.Scene {
     }
 
     killBall() {
+        this.copiedBallList.shift();
+        this.railBolas.mostrarRail(this.copiedBallList);
         if (this.ball) {
             this.ball.body.enable = false;
             this.ballColliders.forEach(collider => collider.destroy());
             this.ballColliders = [];
-            this.obstacleColliders.forEach(collider => collider.destroy());
-            this.obstacleColliders = [];
             this.camPista.stopFollow();
             this.ball.destroy();
             this.ball = null;
@@ -365,13 +386,9 @@ export default class FinalScene extends Phaser.Scene {
     resetBall(){
         if(!this.ball)return;
 
-        if(this.ball.hasAlreadyBeenThrown) {
-            this.endTurn(); 
-            this.killBall();
-        }
-        else {
-            this.killBall();
-        }
+        this.endTurn(); 
+        this.killBall();
+
     }
 
     endTurn() {
@@ -725,5 +742,36 @@ export default class FinalScene extends Phaser.Scene {
             this.info.setVisible(false);
             this.globoText.setVisible(false);
         });
+    }
+    // Devuelve la clase correspondiente al ID de la bola
+    buscarClaseBola(id) {
+        switch (id) {
+            case "Bnom":
+                return NormalBall;
+
+            case "Bcod":
+                return CodiciaBall;
+
+            case "Benv":
+                return EnvidiaBall;
+
+            case "Bgul":
+                return GulaBall;
+
+            case "Bira":
+                return IraBall;
+
+            case "Bluj":
+                return LujuriaBall;
+
+            case "Bper":
+                return PerezaBall;
+
+            case "Bsob":
+                return SoberviaBall;
+
+            default:
+                return null;
+        }
     }
 }

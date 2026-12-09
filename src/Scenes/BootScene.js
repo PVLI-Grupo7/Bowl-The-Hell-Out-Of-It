@@ -26,6 +26,10 @@ export default class BootScene extends Phaser.Scene {
             frameWidth:10,
             frameHeight:25
         });
+        this.load.spritesheet("BallSkins","src/Game_Art/Ball_Final/BallSkins160x64px.png",{
+            frameWidth:32,
+            frameHeight:32
+        });
         this.load.image("ImageRastroLujuria","src/Game_Art/Ball_Final/PinkBlob16x16px.png")
 
 

@@ -2,8 +2,8 @@ import BowlingBall from "../BowlingBall.js";
 //Esta bola tras ser lanzada esperará un tiempo y tras esto se acelerará y dejará un rastro por un instante en el que las futuras bolas también se acelerarán.
 export default class LujuriaBall extends BowlingBall {
 
-    constructor(scene, x, y, texture, frame, radius, placeRastroFuntion) {
-        super(scene, x, y, texture, frame, radius, 2 ,3 ,7);
+    constructor(scene, x, y, texture, frame, radius, placeRastroFuntion, skin) {
+        super(scene, x, y, texture, frame, radius, 2 ,3 ,7,skin);
         this.rastroDelay = 300;
         this.isRastroTerminado = false;
         this.distaceBetweenRastros = 50;
@@ -47,4 +47,5 @@ export default class LujuriaBall extends BowlingBall {
             else this.isRastroTerminado = true;
         }
     }
+
 }
