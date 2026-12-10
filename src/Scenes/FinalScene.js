@@ -125,7 +125,7 @@ export default class FinalScene extends Phaser.Scene {
         //En el jefe, una pared detras de los bolos de la fase para que la bola no siga por los tramos siguientes
         //Se añade a this.walls (despues de createNewPista, que vacia el array) para que choquen con ella bolos y bola
         if(this.fases){
-            this.faseWall = new Wall(this, this.posFaseWall(), 440, "Wall_Prototype", 30, 250);
+            this.faseWall = new Wall(this, this.posFaseWall(), 440, "pared", 30, 250, 2);
             this.walls.push(this.faseWall);
         }
 
@@ -289,7 +289,7 @@ export default class FinalScene extends Phaser.Scene {
         //Abajo
         this.crearParedRecta({ x1: 0, y1: 580, x2: length, y2: 580 });
         //Atras
-        this.crearParedRecta({ x1: 20, y1: 300, x2: 20, y2: 580 });
+        this.crearParedRecta({ x1: 0, y1: 300, x2: 0, y2: 580 });
     }
 
     crearParedRecta(p){
@@ -297,7 +297,7 @@ export default class FinalScene extends Phaser.Scene {
         const y = (p.y1 + p.y2) / 2;
         const w = Math.max(Math.abs(p.x2 - p.x1), 30);
         const h = Math.max(Math.abs(p.y2 - p.y1), 30);
-        this.walls.push(new Wall(this, x, y, "Wall_Prototype", w, h));
+        this.walls.push(new Wall(this, x, y, "pared", w, h, 2));
     }
 
     //logica bola
