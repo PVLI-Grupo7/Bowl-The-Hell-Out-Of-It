@@ -41,6 +41,15 @@ export default class FinalScene extends Phaser.Scene {
             this.registry.set("inventario", new Inventario());
         }
         this.inventario = this.registry.get("inventario");
+
+        if (!this.registry.has("statsPartida") || !this.registry.get("level")) {
+            this.registry.set("statsPartida", {
+                puntosTotales: 0,
+                plenos: 0,
+                semiplenos: 0,
+                nivelesCompletados: 0
+            });
+        }
         
         const personaje = this.gM.pj;
         this.player = new Player(this, 460, 200, personaje, this.inventario, 

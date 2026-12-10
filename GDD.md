@@ -298,13 +298,10 @@ y en vez de pines y obstáculos estarán los objetos a comprar con su precio, si
 comprarlos deberá lanzarse la bola de bolos, tras esta impactar contra un artículo se frenará
 terminando la tirada, en caso de tener las monedas, este artículo se comprará y si no, saldrá un aviso.
 
-Se le ofrece un aura para sus bolas y un pin al azar los cuales cuestan 4 monedas aunque tienen un 15%
-de estar rebajados a la mitad.
+Se le ofrece una bola con aura para su inventario y un pin al azar los cuales cuestan 4 monedas.
 
 Además en la tienda tendrás la opción de renovar los objetos a la venta, para esto lanzamos
-la bola contra la correspondiente máquina y se te consumirá una moneda, la máquina tiene
-un pequeño porcentaje de no cambiar los objetos a pesar de consumir la moneda, esto se
-puede repetir de nuevo hasta el tercer intento donde es asegurada la renovación.
+la bola contra la correspondiente máquina y se te consumirá una moneda.
 
 Para terminar la sección de tienda basta con lanzar la bola a la salida.
 
