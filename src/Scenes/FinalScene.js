@@ -53,9 +53,6 @@ export default class FinalScene extends Phaser.Scene {
         //Variable encargada de hacer una copia de la lista de las bolas
         this.copiedBallList = this.inventario.getRandomItems();
 
-        console.log("Skin del inventario:", this.inventario.currentBallSkin);
-        console.log("Skin devuelta:", this.inventario.returnBallSkin());
-        console.log("Skin enviada al rail:", this.selectedBallSkin);
 
         this.railBolas = new railBolas(this, 580, 200, "rail",this.selectedBallSkin);
         this.railBolas.setScale(2).setOrigin(0.2, 0.5).setDepth(95);
@@ -306,7 +303,7 @@ export default class FinalScene extends Phaser.Scene {
         //Elegimos la clase de la bola, depende del personaje
         const BallClass = this.buscarClaseBola(balldata.id);
 
-        this.ball = new BallClass(this, this.ballStartX, 450, "Ball", balldata.colorFrame, 50, 2, 3, this.selectedBallSkin);
+        this.ball = new BallClass(this, this.ballStartX, 450, "Ball", balldata.colorFrame, 50,this.selectedBallSkin,(position, multiplier) => this.crearRastroBolaLujuria(position, multiplier));
         this.lastBall = this.ball.constructor;
 
         //Al principio la camara no sigue a la bola

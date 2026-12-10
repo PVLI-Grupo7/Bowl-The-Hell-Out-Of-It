@@ -156,9 +156,6 @@ export default class EscenaAlejandro extends Phaser.Scene {
         });
 
 
-        //Creacion de la bola
-        this.ball = new bola(this, 200, 300, "Ball", Phaser.Math.Between(0, 15), 50, 2, 100);
-
 
         //Aqui se crea el jugador y su inventario (si no existen ya)
         if (!this.registry.has("inventario")) {
@@ -175,6 +172,9 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.rerollsGratis = this.gM.getPasiva("rerollGratis");
 
         this.inventarioMax = 6 //(esto es temporal, ya que los personajes no están hechos)
+
+        //Creacion de la bola
+        this.ball = new bola(this, 200, 300, "Ball", Phaser.Math.Between(0, 15), 50, 2, 100,0,this.inventario.returnBallSkin());
 
 
         //Cajas de colisiones que encasan la tienda
