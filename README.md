@@ -1,6 +1,6 @@
 # **Bowl the hell out of it**
 
-Este proyecto es un trabajo Universitario de la Universidad Complutense de Madrid llevado a cabo por Larping the Studios
+Este proyecto es un trabajo Universitario de la Universidad Complutense de Madrid hecho por Larping the Studios
 <img src="/src/imagesMK/ucm.png" alt="Texto" width="200">
 ## Sociales
 [<img src="src/imagesMK/larpeadora.jpg" alt="Larpeadora" width="100">](https://x.com/LarpingStudios)
@@ -25,6 +25,6 @@ Imagen de fondo de nivel de tutorial sacado de [La bolera de Chamartín](https:/
 Sprite de loro modificado a partir de [este](https://www.shutterstock.com/es/image-vector/pirate-parrot-character-pixel-art-tropical-1912242604) libre de regalías.  
 
 <p>
-  <img src="src/imagesMK/tienda.png" alt="Tienda" width="150">
-  <img src="src/imagesMK/level.png" alt="Nivel" width="150">
+  <img src="src/imagesMK/tienda.png" alt="Tienda" width="300">
+  <img src="src/imagesMK/level.png" alt="Nivel" width="300">
 </p>
