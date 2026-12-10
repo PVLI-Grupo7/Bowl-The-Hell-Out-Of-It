@@ -4,8 +4,8 @@ export default class Wall extends Phaser.GameObjects.Image{
         
         this.setDisplaySize(w,h);
 
-        if (escalaTile > 0) this.setTileScale(escalaTile);
-        else this.setTileScale(w / this.frame.width, h / this.frame.height);
+        // if (escalaTile > 0) this.setTileScale(escalaTile);
+        // else this.setTileScale(w / this.frame.width, h / this.frame.height);
 
         this.scene.add.existing(this);
 

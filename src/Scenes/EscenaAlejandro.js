@@ -179,8 +179,8 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
         //Cajas de colisiones que encasan la tienda
         this.box = {};
-            this.box.wall1 = new Wall(this, 685, 265, "Wall_Prototype", 150, 10);
-            this.box.wall2 = new Wall(this, 685, 337, "Wall_Prototype", 150, 10);
+            this.box.wall1 = new Wall(this, 685, 260, "pared", 150, 5);
+            this.box.wall2 = new Wall(this, 685, 340, "pared", 150, 5);
             this.box.wallup = new Wall(this, 470, 180, "Wall_Prototype", 700, 5).setVisible(false);
             this.box.walldown = new Wall(this, 470, 420, "Wall_Prototype", 700, 5).setVisible(false);
             this.box.wallleft = new Wall(this, 165, 300, "Wall_Prototype", 5, 300).setVisible(false);

@@ -43,7 +43,7 @@ export default class FinalScene extends Phaser.Scene {
         this.inventario = this.registry.get("inventario");
         
         const personaje = this.gM.pj;
-        this.player = new Player(this, 100, 100, personaje, this.inventario, 
+        this.player = new Player(this, 460, 200, personaje, this.inventario, 
             (score, acumulador = 0) => this.updateScore());   
         this.player.setScale(3);
 
@@ -53,13 +53,12 @@ export default class FinalScene extends Phaser.Scene {
         //Variable encargada de hacer una copia de la lista de las bolas
         this.copiedBallList = this.inventario.getRandomItems();
 
-
         this.railBolas = new railBolas(this, 580, 200, "rail",this.selectedBallSkin);
-        this.railBolas.setScale(2).setOrigin(0.2, 0.5).setDepth(95);
+        this.railBolas.setScale(2).setOrigin(0.2, 0.5).setDepth(35);
         this.railBolas.mostrarRail(this.copiedBallList);
 
             
-        this.ScoreDisplay = new ScoreBoard(this,280,70);
+        this.ScoreDisplay = new ScoreBoard(this, 600, 70);
         //Variable encargada de controlar cuando resetear los pines
         this.throws = 0;
         this.resolviendo = false;
@@ -78,7 +77,7 @@ export default class FinalScene extends Phaser.Scene {
         this.level = Levels;
         this.lvlData = this.level[this.registry.get("level")];
         this.metaScore = this.lvlData.score;
-        this.ballsLeft = this.lvlData.lives;
+        this.ballsLeft = this.inventario.items.length;
         this.length = this.lvlData.largo;
         this.pinsX = this.length - 150;
         //Para que el mundo sea algo mas grande
@@ -100,7 +99,7 @@ export default class FinalScene extends Phaser.Scene {
             ? "Vida Jefe: " + this.metaScore 
             : "Objetivo Puntos: 0 / " + this.metaScore;
 
-        this.textObjetivo = this.add.text(this.scale.width - 330, 10, textoInicial, {
+        this.textObjetivo = this.add.text(70, 30, textoInicial, {
             font: "30px Arial",
             color: "rgb(231, 231, 231)"
         });
@@ -109,10 +108,6 @@ export default class FinalScene extends Phaser.Scene {
         this.textEnemiesHealth = this.add.text(this.scale.width - 300, 10, "Vida enemigo 1: " + this.metaScore, {
             font: "30px Arial",
             color: "rgb(231, 231, 231)"});*/
-        
-        this.textBalls = this.add.text(this.scale.width/ 2 - 210, 170, "Bolas: " + this.ballsLeft, {
-            font: "30px Arial",
-            color: "rgb(231, 231, 231)"});
 
         //imagen del suelo de la pista
         this.add.tileSprite(0, 300, this.length, 300, "suelo_pista").setOrigin(0,0).setDepth(-3);
@@ -174,7 +169,6 @@ export default class FinalScene extends Phaser.Scene {
         // globo de texto con la info del enemigo (oculto)
         this.globoText = this.add.image(300, 300, "globoText");
         this.globoText.setScale(0.45, 0.15);
-        this.globoText.setFlipX(true);
         this.globoText.setFlipY(true);
         this.globoText.setDepth(20);
         this.globoText.setVisible(false);
@@ -251,7 +245,7 @@ export default class FinalScene extends Phaser.Scene {
     update(time, delta) {
     
         if (!this.ball){
-            if(!this.resolviendo && this.firstTime && !this.introActive)  
+            if(!this.resolviendo && this.firstTime && !this.introActive && this.ballsLeft > 0)  
                 this.createNewBall();
             return;
         }
@@ -391,7 +385,6 @@ export default class FinalScene extends Phaser.Scene {
     endTurn() {
         this.player.bolasLanzadas(); 
         this.ballsLeft--;
-        this.textBalls.setText("Bolas: " + this.ballsLeft);
         this.resolviendo = true;
         this.updateThrows();
     }
@@ -567,50 +560,58 @@ export default class FinalScene extends Phaser.Scene {
         const azufre = this.obtenerAzufre(esUltimoNivel);
 
         this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre, esUltimoNivel);
-        this.add.image(0, 0, "victoria").setOrigin(0, 0).setScale(4, 4).setDepth(50);
+        const parteArriba = this.add.image(0, 0, "victoria").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 0, 200, 75);
+        const parteAbajo = this.add.image(0, 0, "victoria").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 75, 200, 75);
+
+        this.camPista.ignore(parteArriba);
+        this.cameras.main.ignore(parteAbajo);
     }
 
     gameOver() 
     {
         const puntos = this.getTotalScore();
 
-            const stats = this.registry.get("statsPartida");
-            if (stats) stats.puntosTotales += puntos;
+        const stats = this.registry.get("statsPartida");
+        if (stats) stats.puntosTotales += puntos;
 
-            const azufre = this.obtenerAzufre(true);
+        const azufre = this.obtenerAzufre(true);
 
-            this.mostrarResumen("¡HAS PERDIDO!", "#ff0000", puntos, 0, azufre, true);
-            this.add.image(0, 0, "derrota").setOrigin(0, 0).setScale(4, 4).setDepth(50);
+        this.mostrarResumen("¡HAS PERDIDO!", "#ff0000", puntos, 0, azufre, true);
+        const derrotaArriba = this.add.image(0, 0, "derrota").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 0, 200, 75);
+        const derrotaAbajo = this.add.image(0, 0, "derrota").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 75, 200, 75);
+
+        this.camPista.ignore(derrotaArriba);
+        this.cameras.main.ignore(derrotaAbajo);
     }
 
     mostrarResumen(titulo, colorTitulo, puntos, monedas, azufre, finPartida) 
     {
         
-        const cx = this.scale.width / 2;
+        const cx = this.scale.width / 3;
 
-        this.add.rectangle(cx, 150, 420, 240, 0x1a1a1a, 0.95)
+        this.add.rectangle(cx - 40, 280, 420, 240, 0x1a1a1a, 0.95)
             .setStrokeStyle(3, 0xffffff) // rojo
-            .setDepth(100);
+            .setDepth(1001);
 
-        this.add.text(cx, 60, titulo, 
+        this.add.text(cx - 40, 190, titulo, 
         {
             font: "bold 26px Arial",
             color: colorTitulo
-        }).setOrigin(0.5).setDepth(101);
+        }).setOrigin(0.5).setDepth(1002);
 
-        this.add.text(cx, 140,
+        this.add.text(cx - 40, 270,
             "Puntuación obtenida: " + puntos + "\n" +
             "Monedas ganadas: +" + monedas + "\n" +
             "Pines de azufre conseguidos: +" + azufre,
             { font: "19px Arial", color: "#ffffff", align: "center", lineSpacing: 8 }
-        ).setOrigin(0.5).setDepth(101);
+        ).setOrigin(0.5).setDepth(1002);
 
-        const btn = this.add.text(cx, 230, "CONTINUAR", {
+        const btn = this.add.text(cx - 40, 360, "CONTINUAR", {
             font: "bold 18px Arial",
             color: "#ffffff",
             backgroundColor: "#8f0404",
             padding: { x: 18, y: 8 }
-        }).setOrigin(0.5).setDepth(101).setInteractive({ useHandCursor: true });
+        }).setOrigin(0.5).setDepth(1002).setInteractive({ useHandCursor: true });
 
         btn.on("pointerup", () => {
             if (finPartida) {
@@ -674,7 +675,6 @@ export default class FinalScene extends Phaser.Scene {
 
         // Recuperamos las bolas
         this.ballsLeft = fase.lives;
-        this.textBalls.setText("Bolas: " + this.ballsLeft);
 
         // Si la fase acabó en la  mitad de un set creamos uno nuevo con los bolos de pie
         if (this.throws % 2 === 1) {

@@ -219,28 +219,28 @@ export default class BootScene extends Phaser.Scene {
         
         this.anims.create({
             key: "diabloLaura",
-            frames: this.anims.generateFrameNumbers("diabloLaura", { start: 0, end: 13 }),
+            frames: this.anims.generateFrameNumbers("diabloLaura", { start: 0, end: 1 }),
             frameRate: 2,
             repeat: -1
         });
 
         this.anims.create({
             key: "diabloMarchito",
-            frames: this.anims.generateFrameNumbers("diabloMarchito", { start: 0, end: 7 }),
+            frames: this.anims.generateFrameNumbers("diabloMarchito", { start: 0, end: 1 }),
             frameRate: 2,
             repeat: -1
         });
 
         this.anims.create({
             key: "cuboLava",
-            frames: this.anims.generateFrameNumbers("cuboLava", { start: 0, end: 10 }),
+            frames: this.anims.generateFrameNumbers("cuboLava", { start: 0, end: 1 }),
             frameRate: 2,
             repeat: -1
         });
 
         this.anims.create({
             key: "diablilloPacotilla",
-            frames: this.anims.generateFrameNumbers("diablilloPacotilla", { start: 0, end: 14 }),
+            frames: this.anims.generateFrameNumbers("diablilloPacotilla", { start: 0, end: 1 }),
             frameRate: 2,
             repeat: -1
         });

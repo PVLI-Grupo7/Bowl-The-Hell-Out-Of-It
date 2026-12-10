@@ -121,7 +121,7 @@ export default class menuPausa extends Phaser.Scene {
         this.contenedor.add(fondo);
         this.contenedor.add(otrotext);
 
-        const music = this.add.text(this.scale.width/3 - 150, 250, "MUTE (aun no hay nada que mutear)",
+        const music = this.add.text(this.scale.width/3 - 150, 250, "MUTE",
         {
             font: "30px Arial",
             color: "#ffffff",
@@ -129,10 +129,10 @@ export default class menuPausa extends Phaser.Scene {
             padding: { x: 20, y: 10 }
         })
         music.setInteractive({useHandCursor: true});
-        let muted = false;
         music.on("pointerup", () => {
-            muted = !muted;
-            if (muted) music.setBackgroundColor("#ff0000");
+            this.sound.mute = !this.sound.mute;
+            let muted = this.sound.mute;
+            if (!muted) music.setBackgroundColor("#ff0000");
             else music.setBackgroundColor("#277a35");
         });
         this.contenedor.add(music);

@@ -25,7 +25,6 @@ export default class Tutorial extends Phaser.Scene {
 
             if (!this.primDialogo && !this.segDialogo){         //tercer dialogo
                 const destinoY = petra.y + 100;
-                console.log("tercer dialogo terminado");
                 this.time.delayedCall(1000, () => {
                     const tweenCaida = this.tweens.add({
                         targets: petra,
@@ -39,7 +38,7 @@ export default class Tutorial extends Phaser.Scene {
                         this.cameras.main.fadeOut(1000, 0, 0, 0);
                         this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
                         this.registry.get("gameManager").markTutorial();
-                        this.scene.start("FinalScene");
+                        this.scene.start("MainMenu");
                         });
                     });
                 });
@@ -47,15 +46,14 @@ export default class Tutorial extends Phaser.Scene {
 
             if (!this.primDialogo && this.segDialogo) {         //segundo dialogo
                 fondo.setFrame(1);
-                console.log("segundo dialogo terminado");
                 this.time.delayedCall(2500, () =>{
                     this.dialogo.iniciar(Dialogos.tutorialIntro3);
                 });
                 this.segDialogo = false;
             }
 
-            if (this.primDialogo) {
-                this.createNewBall();                           //primer dialogo
+            if (this.primDialogo) {                              //primer dialogo
+                this.createNewBall();
                 this.primDialogo = false;
             }
         });
@@ -84,7 +82,7 @@ export default class Tutorial extends Phaser.Scene {
     }
 
     createNewBall() {
-        this.ball = new NormalBall(this, 100, 450, "Ball" ,1 , 50, 2, 100);
+        this.ball = new NormalBall(this, 100, 450, "Ball" ,1 , 50, 0);
         this.ball.setDepth(5);
 
         this.enZona = false;
@@ -102,6 +100,7 @@ export default class Tutorial extends Phaser.Scene {
         this.enZona = true;
         this.ball.spinSpeed = 0.02;
         this.ball.friction = 0;
+        this.ball.rollingSound.setMute(true);
 
         this.tweenTiempo = this.tweens.add({
             targets: this.physics.world,
