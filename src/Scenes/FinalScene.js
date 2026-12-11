@@ -99,6 +99,9 @@ export default class FinalScene extends Phaser.Scene {
             this.metaScore = this.fases[0].score;
             this.ballsLeft = this.fases[0].lives;
             this.pinsX = this.fases[0].pinsXPos;
+            const bosslucifer = this.add.sprite(110, 176, "lucifer");
+            bosslucifer.setScale(3);
+            bosslucifer.play("lucifer_idle");
         }
 
         //Para saber si ha pasado el nivel
@@ -197,15 +200,20 @@ export default class FinalScene extends Phaser.Scene {
             for (let i = 0; i < this.lvlData.enemigos.length; i++) {
             const datos = this.lvlData.enemigos[i];
 
-            const inicioX = 110;
-            const posY = 176;
+            this.inicioX = 110;
+            this.posY = 176;
             const separacion = 75;
 
+            if(this.fases){
+                this.inicioX = 110;
+                this.posY = 1000;
+            }
+
             // el primer enemigo sale en inicioX y los siguientes hacia la derecha
-            const posX = inicioX + (i * separacion);
+            const posX = this.inicioX + (i * separacion);
             
         if (datos.tipo === "DiablilloPetreo") {
-            const diablillo = new DiablilloPetreo(this, posX, posY);
+            const diablillo = new DiablilloPetreo(this, posX, this.posY);
             this.mostrarInfoEnemigo(diablillo);
 
             if (datos.obstaculo) {
@@ -219,7 +227,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "CuboLava") {
-            const cubo = new CuboLava(this, posX, posY);
+            const cubo = new CuboLava(this, posX, this.posY);
             this.mostrarInfoEnemigo(cubo);
 
             if (datos.obstaculo) {
@@ -227,7 +235,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "DiabloMarchito") {
-            const marchito = new DiabloMarchito(this, posX, posY);
+            const marchito = new DiabloMarchito(this, posX, this.posY);
             this.mostrarInfoEnemigo(marchito);
 
             if (datos.obstaculo) {
@@ -235,7 +243,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "DiabloLaura") {
-            const laura = new DiabloLaura(this, posX, posY);
+            const laura = new DiabloLaura(this, posX, this.posY);
             this.mostrarInfoEnemigo(laura);
 
             if (datos.obstaculo) {
@@ -243,7 +251,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "EspirituFuego") {
-            new EspirituFuego(this, posX, posY);
+            new EspirituFuego(this, posX, this.posY);
         }
     }
 }

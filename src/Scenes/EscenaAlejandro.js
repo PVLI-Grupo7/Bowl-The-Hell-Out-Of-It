@@ -259,17 +259,6 @@ export default class EscenaAlejandro extends Phaser.Scene {
         });
 
 
-        //Hack de gemas infinitas clash royale (funciona en 2017!)
-        this.teclaM = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
-        this.teclaM.on("down", () => {this.activaCheats();});
-
-        this.physics.add.existing(this.arrow);
-        this.arrow.body.setImmovable(true);
-        this.physics.add.collider(this.ball, this.arrow, ()=> {
-            this.scene.start("FinalScene");
-        });
-
-
         //tecla para vender
         this.itemHover = null;
         this.teclaV = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V);
@@ -289,11 +278,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
             this.scene.bringToTop("menuPausa");
             this.scene.pause();
         })
-
-
-        //Para resetear
-        this.input.keyboard.on("keydown-R", () => this.ball.reset());
-
+        
 
         //inventario
         this.mostrarInventario();
