@@ -71,6 +71,14 @@ export default class MainMenu extends Phaser.Scene {
             this.scene.start("tiendaAzufre");
         });
 
+
+        this.teclaEscape = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
+
+        this.teclaEscape.on("down", () => {
+            inventario.modifySulfur(999);
+        });
+
+
         this.crearBoton(300, "SKINS", () => {
             this.scene.start("tiendaSkins");
         });
@@ -81,6 +89,7 @@ export default class MainMenu extends Phaser.Scene {
             this.scene.launch("menuPausa", {previousScene: this.scene.key, soloConfig: true});
             this.scene.pause();
         });
+        
 
         let musica = this.sound.get("Musica");
         if(!musica){
