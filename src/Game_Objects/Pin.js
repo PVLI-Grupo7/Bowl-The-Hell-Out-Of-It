@@ -1,6 +1,7 @@
-export default class Pin extends Phaser.GameObjects.Image{
-    constructor(scene, x, y, texture, width, height){
-        super(scene, x, y, texture);
+
+export default class Pin extends Phaser.GameObjects.Sprite{
+    constructor(scene, x, y, texture, width, height, player = null, sprite = 0){
+        super(scene, x, y, texture, sprite);
 
         this.scene.add.existing(this);
         //Para que al girar gire sobre el centro y el collider no se descuadre
@@ -27,13 +28,43 @@ export default class Pin extends Phaser.GameObjects.Image{
         this.speedAbsorvedPercent = 0.5;
         this.hasBeenLaunched = false;
 
+        this.score = 1;
+        this.scoreAlreadyRead = false;
+        //Para el magma
+        this.burned = false;
+
+        //Añadidos para el sistema de puntajes
+        this.points = 1; //En promedio suele ser este el puntaje que otorgan la mayoria de pines al ser derribado
+        this.effectPostLaunch = false; //Si pondra en true cuando las variantes de los pines hagan algo extra al ser lanzados
+
+        this.initialX = x;
+        this.initialY = y;
+
+        this.player = player;
+
+        this.sceneRef = scene;
+
+
+        //Variable que anota si esta siendo en este instante perseguido por un pin misil
+        this.hasTargetStrikeAssigned = false;
+    }
+
+    preload(){
+        if (!this.game.registry.has("player")) {
+            return;
+        }
+        this.player = this.game.registry.get("player");
     }
 
     knockDown(){
         if(this.isDown) return;
-        
         this.isDown = true;
+        this.scene.sound.play("pin_cayendo");
         this.fallingAnimation();
+
+        
+        if (this.player)
+            this.player.pinTirado(this.points);
     }
 
     fallingAnimation(){
@@ -63,6 +94,51 @@ export default class Pin extends Phaser.GameObjects.Image{
             this.hasBeenLaunched = true;
             return true;
         }
+
+    }
+
+    //Metodo que de normal no hace nada, pero que cada pin que lo necesite cambiara
+    extraEffect(){
+        return;
+    }
+
+    resetPin(){
+        this.body.setEnable(false);
+
+        this.scoreAlreadyRead = false;
+        this.burned = false;
+        this.hasTargetStrikeAssigned = false;
+
+        this.scene.tweens.add({
+            targets: this,
+            alpha: 0,
+            duration: 500,
+            ease: 'linear',
+
+            onComplete: () => {
+            this.setPosition(this.initialX, this.initialY);
+            this.setAngle(0);
+            
+            this.hasBeenLaunched = false;
+            this.isDown = false;
+
+            this.body.reset(this.initialX,this.initialY);
+
+            
+            this.scene.tweens.add({
+                targets: this,
+                alpha: 1,
+                duration: 500,
+                ease: 'Linear',
+
+                onComplete: () => {
+                    this.body.setEnable(true);
+                }
+
+            });
+
+            }
+        });
 
     }
 }
