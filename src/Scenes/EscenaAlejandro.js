@@ -172,7 +172,13 @@ export default class EscenaAlejandro extends Phaser.Scene {
         this.rerollsGratis = this.gM.getPasiva("rerollGratis");
 
         const lvlData = Levels[this.registry.get("level")];
-        this.inventarioMax = lvlData.lives || lvlData.fases.reduce((suma, fase) => suma + fase.lives, 0);
+        if (lvlData.fases) {
+            this.inventarioMax = 0;
+            for (let i = 0; i < lvlData.fases.length; i++) {
+                this.inventarioMax += lvlData.fases[i].lives;
+            }
+        }
+        else this.inventarioMax = lvlData.lives;
 
         //Creacion de la bola
         this.ball = new bola(this, 200, 300, "Ball", Phaser.Math.Between(0, 15), 50, 2, 100,0,this.inventario.returnBallSkin());

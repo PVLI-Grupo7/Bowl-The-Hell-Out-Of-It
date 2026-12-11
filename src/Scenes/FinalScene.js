@@ -108,7 +108,7 @@ export default class FinalScene extends Phaser.Scene {
         this.firstTime = true;
 
         const textoInicial = this.fases 
-            ? "Vida Jefe: " + this.metaScore 
+            ? "Vida " + this.lvlData.nombreJefe + ": " + this.metaScore 
             : "Puntos: 0 / " + this.metaScore;
 
         this.textObjetivo = this.add.text(70, 30, textoInicial, {
@@ -116,19 +116,15 @@ export default class FinalScene extends Phaser.Scene {
             color: "rgb(231, 231, 231)"
         });
 
-        /*
-        this.textEnemiesHealth = this.add.text(this.scale.width - 300, 10, "Vida enemigo 1: " + this.metaScore, {
-            font: "30px Arial",
-            color: "rgb(231, 231, 231)"});*/
-
         //imagen del suelo de la pista
         this.add.tileSprite(0, 300, this.length, 300, "suelo_pista").setOrigin(0,0).setDepth(-3);
         // pista, obstáculos, pin manager y logica bola (de escena adan, hasta la linea 151)
         this.createNewPista(this.length);
 
         //En el jefe, una pared detras de los bolos de la fase para que la bola no siga por los tramos siguientes
-        //Se añade a this.walls (despues de createNewPista, que vacia el array) para que choquen con ella bolos y bola
         if(this.fases){
+            this.anchoZona = 250;
+            this.zonaNegra = this.add.rectangle(this.pinsX + 150, 440, this.anchoZona, 250, 0x000000, 0.85).setOrigin(0, 0.5).setDepth(-2);
             this.faseWall = new Wall(this, this.posFaseWall(), 440, "pared", 30, 250, 2);
             this.walls.push(this.faseWall);
         }
@@ -183,13 +179,13 @@ export default class FinalScene extends Phaser.Scene {
         const reduccion = this.gM.getPasiva("reduccionPiedras");
 
         // globo de texto con la info del enemigo (oculto)
-        this.globoText = this.add.image(300, 300, "globoText");
-        this.globoText.setScale(0.45, 0.15);
+        this.globoText = this.add.image(300, 238, "globoText");
+        this.globoText.setScale(0.45, 0.12);
         this.globoText.setFlipY(true);
         this.globoText.setDepth(20);
         this.globoText.setVisible(false);
 
-        this.info = this.add.text(75, 275, "", {
+        this.info = this.add.text(75, 215, "", {
             font: "18px Arial",
             color: "#272525"
         }).setOrigin(0, 0).setDepth(21);
@@ -513,7 +509,7 @@ export default class FinalScene extends Phaser.Scene {
         if (this.fases) 
         {
             // logica del boss final
-            this.textObjetivo.setText("Vida Lucifer: " + remaining);
+            this.textObjetivo.setText("Vida " + this.lvlData.nombreJefe + ": " + remaining);
             if (remaining === 0) this.textObjetivo.setColor("#4ade80");
 
             if (this.firstTime && remaining === 0) {
@@ -719,7 +715,7 @@ export default class FinalScene extends Phaser.Scene {
         // El marcador sigue acumulando, así que la meta se cuenta de lo que ya llevamos
         this.metaScore = this.getTotalScore() + fase.score;
 
-        this.textObjetivo.setText("Vida Jefe: " + fase.score);
+        this.textObjetivo.setText("Vida " + this.lvlData.nombreJefe + ": " + fase.score);
         this.textObjetivo.setColor("rgb(231, 231, 231)");
 
         // Recuperamos las bolas
@@ -733,20 +729,13 @@ export default class FinalScene extends Phaser.Scene {
         }
 
         //Movemos la bola hacia delante
-        this.ballStartX = this.pinsX;
+        this.faseWall.setX(this.posFaseWall());
+        this.faseWall.body.updateFromGameObject();
+        this.ballStartX = this.faseWall.x + 60;
         this.pinsX = fase.pinsXPos;
         //Movemos los pins a la siguiente posicion
         this.pManager.moveTo(this.pinsX);
-        //Si es la ultima fase quitamos la pared 
-        if(this.faseActual == this.fases.length - 1){
-            this.faseWall.setVisible(false);
-            this.faseWall.body.enable = false;
-        }
-        else{
-            //Movemos la pared hacia la nueva pos de los bolos
-            this.faseWall.setX(this.posFaseWall());
-            this.faseWall.body.updateFromGameObject();
-        }
+        this.zonaNegra.setX(this.pinsX + 150);
         //Volvemos a poner la cinematica
         this.introActive = true;
         this.cinematica(this.pinsX, this.ballStartX + this.camAdelanto);
@@ -757,7 +746,7 @@ export default class FinalScene extends Phaser.Scene {
 
     //Para saber la posicion de la pared entre fases
     posFaseWall(){
-        return Math.min(this.pinsX + 400, this.length - 15);
+        return Math.min(this.pinsX + 150 + this.anchoZona, this.length - 15);
     }
 
     cinematica(xDesde, xHasta){

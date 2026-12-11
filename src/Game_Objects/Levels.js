@@ -43,14 +43,15 @@ const Levels = [
     {
         fases: [
             { score: 7, lives: 3, pinsXPos: 650 },
-            { score: 9, lives: 3, pinsXPos: 1450 }
+            { score: 9, lives: 3, pinsXPos: 1650 }
         ],
         monedas: 8,
-        largo: 1600,
+        nombreJefe: "Escuadrón 67",
+        largo: 2050,
         enemigos: [
             { tipo: "DiablilloPetreo", obstaculo: [380, 390, 450, 500, 15] },
-            { tipo: "DiabloMarchito", obstaculo: [1180, 440] },
-            { tipo: "DiablilloPetreo", obstaculo: [1100, 380, 1300, 500, 15] }
+            { tipo: "DiabloMarchito", obstaculo: [1400, 440] },
+            { tipo: "DiablilloPetreo", obstaculo: [1300, 380, 1500, 500, 15] }
         ]
     },
     // NIVEL 5 - Aparece el vacio de aura y se juntan todos
@@ -70,17 +71,18 @@ const Levels = [
     {
         fases: [
             { score: 7,  lives: 4, pinsXPos: 650 },
-            { score: 9,  lives: 4, pinsXPos: 1450 },
-            { score: 12, lives: 4, pinsXPos: 2250 }
+            { score: 9,  lives: 4, pinsXPos: 1650 },
+            { score: 12, lives: 4, pinsXPos: 2650 }
         ],
         monedas: 10,
-        largo: 2400,
+        nombreJefe: "Lucifer",
+        largo: 3050,
         enemigos: [
             { tipo: "DiablilloPetreo", obstaculo: [350, 400, 480, 490, 15] },
-            { tipo: "CuboLava", obstaculo: [1150, 400] },
-            { tipo: "DiabloLaura", obstaculo: [1300, 500] },
-            { tipo: "DiabloMarchito", obstaculo: [1950, 470] },
-            { tipo: "DiablilloPetreo", obstaculo: [2080, 380, 2120, 500, 15] }
+            { tipo: "CuboLava", obstaculo: [1350, 400] },
+            { tipo: "DiabloLaura", obstaculo: [1500, 500] },
+            { tipo: "DiabloMarchito", obstaculo: [2350, 470] },
+            { tipo: "DiablilloPetreo", obstaculo: [2480, 380, 2520, 500, 15] }
         ]
     }
 ];
