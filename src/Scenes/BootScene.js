@@ -86,7 +86,7 @@ export default class BootScene extends Phaser.Scene {
         this.load.image("azazelGrande", "src/Game_Art/azazel_portrait.png");
 
             
-        this.load.image("empty_powerBar","src/Game_Art/Barra_marco.png");
+        this.load.image("empty_powerBar","src/Game_Art/Barra_Marco.png");
         this.load.image("full_powerBar","src/Game_Art/Barra_relleno.png");
         this.load.image("direction_arrow", "src/Game_Art/Arrow.png");
 
