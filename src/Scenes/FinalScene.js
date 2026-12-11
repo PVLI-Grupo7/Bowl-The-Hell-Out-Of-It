@@ -589,11 +589,7 @@ export default class FinalScene extends Phaser.Scene {
         const azufre = this.obtenerAzufre(esUltimoNivel);
 
         this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre, esUltimoNivel);
-        const parteArriba = this.add.image(0, 0, "victoria").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 0, 200, 75);
-        const parteAbajo = this.add.image(0, 0, "victoria").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 75, 200, 75);
-
-        this.camPista.ignore(parteArriba);
-        this.cameras.main.ignore(parteAbajo);
+        this.overlayPantalla("victoria");
     }
 
     gameOver() 
@@ -606,36 +602,50 @@ export default class FinalScene extends Phaser.Scene {
         const azufre = this.obtenerAzufre(true);
 
         this.mostrarResumen("¡HAS PERDIDO!", "#ff0000", puntos, 0, azufre, true);
-        const derrotaArriba = this.add.image(0, 0, "derrota").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 0, 200, 75);
-        const derrotaAbajo = this.add.image(0, 0, "derrota").setOrigin(0, 0).setScale(4, 4).setDepth(1000).setCrop(0, 75, 200, 75);
+        this.overlayPantalla("derrota");
+    }
 
-        this.camPista.ignore(derrotaArriba);
-        this.cameras.main.ignore(derrotaAbajo);
+    overlayPantalla(textura){
+        const arriba = this.add.image(0, 0, textura)
+            .setOrigin(0, 0)
+            .setScale(4)
+            .setScrollFactor(0)
+            .setDepth(1000)
+            .setCrop(0, 0, 200, 75);
+
+        const abajo = this.add.image(0, -300, textura)
+            .setOrigin(0, 0)
+            .setScale(4)
+            .setScrollFactor(0)
+            .setDepth(1000)
+            .setCrop(0, 75, 200, 75);
+
+        this.camPista.ignore(arriba);
+        this.cameras.main.ignore(abajo);
     }
 
     mostrarResumen(titulo, colorTitulo, puntos, monedas, azufre, finPartida) 
     {
-        
         const cx = this.scale.width / 3;
 
-        this.add.rectangle(cx - 40, 280, 420, 240, 0x1a1a1a, 0.95)
+        this.add.rectangle(cx - 40, 170, 420, 240, 0x1a1a1a, 0.95)
             .setStrokeStyle(3, 0xffffff) // rojo
             .setDepth(1001);
 
-        this.add.text(cx - 40, 190, titulo, 
+        this.add.text(cx - 40, 80, titulo, 
         {
             font: "bold 26px Arial",
             color: colorTitulo
         }).setOrigin(0.5).setDepth(1002);
 
-        this.add.text(cx - 40, 270,
+        this.add.text(cx - 40, 160,
             "Puntuación obtenida: " + puntos + "\n" +
             "Monedas ganadas: +" + monedas + "\n" +
             "Pines de azufre conseguidos: +" + azufre,
             { font: "19px Arial", color: "#ffffff", align: "center", lineSpacing: 8 }
         ).setOrigin(0.5).setDepth(1002);
 
-        const btn = this.add.text(cx - 40, 360, "CONTINUAR", {
+        const btn = this.add.text(cx - 40, 250, "CONTINUAR", {
             font: "bold 18px Arial",
             color: "#ffffff",
             backgroundColor: "#8f0404",
@@ -823,6 +833,7 @@ export default class FinalScene extends Phaser.Scene {
         if(Math.random() < probabilidad / 10){
             const indi = Phaser.Math.Between(0,lista.length-1);
             lista.push(lista[indi]);
+            this.ballsLeft++;
             return true;
         }
         else return false;

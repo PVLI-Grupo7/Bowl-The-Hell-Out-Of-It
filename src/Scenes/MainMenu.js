@@ -9,11 +9,11 @@ export default class MainMenu extends Phaser.Scene {
 
     create() {
         // aqui va el titulo del juego
-        this.add.text(this.cameras.main.centerX, this.cameras.main.centerY - 220,
+        this.add.text(this.cameras.main.centerX, this.cameras.main.centerY - 170,
             "Bowl The Hell Out Of It",{
             fontFamily: "Arial",
             align: "center",
-            fontSize: 42,
+            fontSize: 46,
             color: "rgb(231, 231, 231)"
         }).setOrigin(0.5);
 
@@ -25,7 +25,7 @@ export default class MainMenu extends Phaser.Scene {
                 inv.modifySulfur(azufreGuardado);
             }
         this.registry.set("inventario", inv);
-}
+        }
         const inventario = this.registry.get("inventario");
 
         this.add.text(20,20, "Pines de azufre: " + inventario.checkSulfur(),{
@@ -156,14 +156,14 @@ export default class MainMenu extends Phaser.Scene {
         */
 
 
-        let button_Trial_Scene1 = this.add.image(this.scale.width/4,this.scale.height/3,"Button_Scene_Adan");
-        /*this.add.text(this.scale.width/2,this.scale.height*2/3,
+        /*let button_Trial_Scene1 = this.add.image(this.scale.width/4,this.scale.height/3,"Button_Scene_Adan");
+        this.add.text(this.scale.width/2,this.scale.height*2/3,
             // "El botón a la izquierda es la version más avanzada, \n el del medio es la tienda y el de la derecha es una prueba para el enemigo \n (instancia un objeto al ser invocado, hay que darle a la w repetidas veces para que muera)",{
             fontFamily: "Arial",
             align: "center",
             fontSize: 15,
             color: "rgb(26, 194, 14)"
-        }).setOrigin(0.5);*/
+        }).setOrigin(0.5);
         button_Trial_Scene1.setInteractive();
         button_Trial_Scene1.on("pointerup",()=>{this.scene.start("Trial_Scene_Adan");})
 
@@ -183,6 +183,6 @@ export default class MainMenu extends Phaser.Scene {
         botonReset.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
             localStorage.removeItem('skinsOwned');
             localStorage.removeItem('skinSelected');
-        });
+        });*/
     }
 }
