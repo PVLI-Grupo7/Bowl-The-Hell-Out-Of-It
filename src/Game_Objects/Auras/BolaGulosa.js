@@ -52,9 +52,18 @@ export default class GulaBall extends BowlingBall {
         this.body.setCircle(radious/2, -radious/2, -radious/2);
         this.ball.setDisplaySize(radious,radious);
         if (this.shine){
-            this.shine.setDisplaySize(radious,radious);
-            this.maskShape.setDisplaySize(radious,radious);
+            this.shine.setDisplaySize(radious*1.2,radious*1.2);
+            this.maskShape.setDisplaySize(radious*1.2,radious*1.2);
         }
+        if(this.skin != 0){
+            this.skinImage.setDisplaySize(radious*1.8,radious*1.8);
+        }
+    }
+
+    smashRock(obs){
+        obs.destroy();
+        if(typeof this.scene.reasignarColisionesObtaculosBola === "function") this.sceneRef.reasignarColisionesObtaculosBola();
+        else(console.debug("A la escena le falta el metodo reasignarColisionesObtaculosBola para que la bola gulosa funcione"));
     }
 
 

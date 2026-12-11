@@ -1,4 +1,5 @@
 import Pin from "./Pin.js";
+import { buscarItem } from "./catalogo.js";
 import CommonPin from "./Pines/PinComun.js";
 import ClonePin from "./Pines/PinClone.js";
 import DiamondPin from "./Pines/PinDiamante.js";
@@ -6,10 +7,20 @@ import GoldenPin from "./Pines/PinDorado.js";
 import MatryoshkaPin from "./Pines/PinMatryoshka.js";
 import RocketPin from "./Pines/PinMisil.js";
 
+const PIN_TYPES = {
+    Pcom: CommonPin,
+    Pdia: DiamondPin,
+    Pdor: GoldenPin,
+    Pmat: MatryoshkaPin,
+    Pmis: RocketPin,
+    Pclo: ClonePin
+};
+
 export default class PinManager {
     constructor(scene, x, y, spacing, player = null, texture = "Pin_Sprite"){
         
         this.scene = scene;
+        this.player = player;
 
         this.pins = [];
         
@@ -32,7 +43,9 @@ export default class PinManager {
                 this.pins.push(pin);
             }
         }
+
     }
+    
 
     resetPins(){
         this.pins.forEach(pin => {
@@ -62,7 +75,7 @@ export default class PinManager {
         return this.pins.length;
     }
 
-    checkScoreDownPins(scoreThisTurn = 0, pinsTrownThisTurn = 0){
+    checkScoreDownPins(scoreThisTurn = 0, pinsTrownThisTurn = 0, ballType = null){
         let score = scoreThisTurn;
         let pinsTrown = pinsTrownThisTurn + this.checkNewDownPin();
         let anotherCheckNeeded = false;
@@ -78,7 +91,8 @@ export default class PinManager {
             if (pin.hasBeenLaunched && pin.scoreAlreadyRead == false) {
                 
                 if(!pin.burned){
-                    score += pin.score;
+                    if (ballType != null && ballType === "SoberviaBall") score += pin.score*Phaser.Math.Between(0.5,3.5);
+                    else score += pin.score;
     
                     //Esto es solo para los pines Matriosca y se resta uno ya que el efecto de este pin cuenta los demas pines tirados menos si mismo
                     if (pin instanceof MatryoshkaPin) score += pin.returnExtraScore(pinsTrown -1)
@@ -126,5 +140,52 @@ export default class PinManager {
         });
         
         this.x = newX;
+    }
+
+    cambiarPines(pinList) {
+
+        // Esta funcion sirve para generar una lista conteniendo a los pines ya generados pero con su orden completamente aleatorio
+        const randomPositions = Phaser.Utils.Array.Shuffle(
+            this.pins.map((_, index) => index)
+        );
+
+
+        for (const id of pinList) {
+
+            // Buscamos el tipo de pin en el catálogo
+            const item = buscarItem(id.id);
+
+            if (!item) continue;
+
+            // Buscamos la clase correspondiente
+            const PinClass = PIN_TYPES[item.id];
+
+            if (!PinClass || PinClass === CommonPin) continue;
+
+            // Buscamos una posición que todavía tenga un pin normal
+            const index = randomPositions.find(i =>
+                this.pins[i] instanceof CommonPin
+            );
+
+            if (index === undefined) break;
+
+            const oldPin = this.pins[index];
+
+            // Creamos el nuevo pin
+            const newPin = new PinClass(
+                this.scene,
+                oldPin.initialX,
+                oldPin.initialY,
+                item.textura,
+                30,
+                75,
+                this.player,
+                2
+            );
+
+            // Destruimos el anterior y actualizamos la lista
+            oldPin.destroy();
+            this.pins[index] = newPin;
+        }
     }
 }

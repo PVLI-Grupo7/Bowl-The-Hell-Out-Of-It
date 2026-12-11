@@ -206,6 +206,8 @@ export default class tiendaSkins extends Phaser.Scene {
 
         this.camaraLista.ignore(elementosEscena);
         this.crearPreview();
+        this.actualizarBotonRotacion();
+
 
 
     }
@@ -245,11 +247,7 @@ export default class tiendaSkins extends Phaser.Scene {
 
     loadRotation(){
         const read = localStorage.getItem('rotatesSkin');
-        if(read !== null) this.rotacionGuardada = read;
-        else{
-            this.rotacionGuardada = false;
-            this.saveRotation();
-        }
+        this.rotacionGuardada = read === "true";        
     }
 
     iniciarRuleta() {
@@ -465,8 +463,6 @@ export default class tiendaSkins extends Phaser.Scene {
 
     cambiarRotacion(){
         this.rotacionGuardada = !this.rotacionGuardada;
-
-        this.inventario.setBallSkinRotates(this.rotacionGuardada);
 
         this.saveRotation();
 

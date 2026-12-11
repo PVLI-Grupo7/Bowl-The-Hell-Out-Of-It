@@ -106,7 +106,7 @@ export default class FinalScene extends Phaser.Scene {
 
         const textoInicial = this.fases 
             ? "Vida Jefe: " + this.metaScore 
-            : "Objetivo Puntos: 0 / " + this.metaScore;
+            : "Puntos: 0 / " + this.metaScore;
 
         this.textObjetivo = this.add.text(70, 30, textoInicial, {
             font: "30px Arial",
@@ -135,6 +135,10 @@ export default class FinalScene extends Phaser.Scene {
         //Variables que recuerdan cuantos pines hay y cuantos pines habia de pie en la ultima tirada
         this.pinAmount = this.pManager.pinquantity();
         this.pinsUpLastTurn = this.pinAmount;
+
+        //Actualizamos los pines a los que tenga el jugador en su inventario
+        this.copiaPinList = this.inventario.getRandomItemsPinVersion();
+        this.pManager.cambiarPines(this.copiaPinList);
 
         //Añadimos colisiones
         this.pinWallColliders = [];
@@ -328,10 +332,12 @@ export default class FinalScene extends Phaser.Scene {
 
             if (inmuneMagma && obs instanceof Magma) continue;
 
-            if(this.ball instanceof PerezaBall && obs instanceof Roca) 
+            if(this.ball instanceof PerezaBall) 
                 this.obstacleColliders.push(this.physics.add.overlap(this.ball, obs, (ball,obstacle) =>{ball.startGhost()}));
             else if(this.ball instanceof IraBall && obs instanceof Roca)
                 this.obstacleColliders.push(this.physics.add.collider(this.ball, obs, (ball,obstacle) =>{ball.detonate()}));
+            else if(this.ball instanceof GulaBall && obs instanceof Roca)
+                this.obstacleColliders.push(this.physics.add.overlap(this.ball, obs, (ball,obstacle)=>{ball.smashRock(obstacle)}));
             else    
                 this.obstacleColliders.push(obs.conectaConBola(this.ball))
         }
@@ -400,13 +406,16 @@ export default class FinalScene extends Phaser.Scene {
 
     updateThrows(){
         const thrownBall = this.lastBall;
+        let extradata = null;
+        if (thrownBall === SoberviaBall) extradata = "SoberviaBall"
 
-        this.time.delayedCall(550, () => {
+        this.time.delayedCall(650, () => {
 
             const checkScore = (previousScore = 0, previousPins = 0) => {
 
+                
                 const result = this.pManager.checkScoreDownPins(
-                    previousScore, previousPins
+                    previousScore, previousPins,extradata
                 );
 
                 // Si quedan efectos pendientes (un misil volando, por ejemplo), volvemos a comprobar
@@ -431,6 +440,17 @@ export default class FinalScene extends Phaser.Scene {
                 //Bola envidiosa: la mitad de los pines (redondeando hacia arriba) se resta a la meta del nivel
                 if (thrownBall === EnvidiaBall) {
                     this.metaScore = Math.max(0, this.metaScore - Math.ceil(pinsThrownThisLaunch / 2));
+                }
+                else if (thrownBall === CodiciaBall){
+                    if (pinsThrownThisLaunch > 0){
+                        if (this.duplicarBolaRailParaBolaCodiciosa(pinsThrownThisLaunch,this.copiedBallList)) this.ballsLeft++;
+                    }
+                    else{
+                        this.copiedBallList.splice(1,1);
+                        this.ballsLeft--;
+                    }
+                    this.railBolas.mostrarRail(this.copiedBallList);
+
                 }
 
                 const stats = this.registry.get("statsPartida");
@@ -473,7 +493,7 @@ export default class FinalScene extends Phaser.Scene {
             };
 
             // Primera comprobación
-            checkScore();
+            checkScore(0,0,extradata);
         });
     }
 
@@ -553,7 +573,7 @@ export default class FinalScene extends Phaser.Scene {
     //Checkeamos la victoria
     levelPassed() 
     {
-        const monedas = (this.lvlData.monedas || 3) + Math.max(0, this.ballsLeft) + (this.monedasDiamanteNivel || 0);
+        const monedas = (this.lvlData.monedas || 3) + Math.max(0, this.ballsLeft) + (this.pManager.checkGoldReward());
         this.inventario.modifyMoney(monedas);
 
         const puntos = this.getTotalScore();
@@ -782,4 +802,30 @@ export default class FinalScene extends Phaser.Scene {
                 return null;
         }
     }
+    
+    crearRastroBolaLujuria(position, size){
+        this.rastroList.push(new RastroLujuria(this,position.x,position.y,"ImageRastroLujuria",size,this.trows));
+        this.physics.add.overlap(this.rastroList[this.rastroList.length-1],this.ball, (puddle,ball) => {
+            if (!ball.hasAlreadyBeenThrown) return;
+
+            if(puddle.lastBallBoosted == this.trows) return;
+            else{
+                puddle.lastBallBoosted = this.trows;
+                ball.speedUp(1.5);
+                console.debug("Tratando de bustear esta bola");
+            }
+        })
+    }
+
+    duplicarBolaRailParaBolaCodiciosa(probabilidad, lista){
+        if (probabilidad < 1 || probabilidad > 10) return;
+
+        if(Math.random() < probabilidad / 10){
+            const indi = Phaser.Math.Between(0,lista.length-1);
+            lista.push(lista[indi]);
+            return true;
+        }
+        else return false;
+    }
+    
 }

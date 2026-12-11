@@ -166,4 +166,5 @@ export default class ScoreBoard extends Phaser.GameObjects.Image{
         }); 
     }
 
+
 }

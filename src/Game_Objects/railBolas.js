@@ -33,7 +33,7 @@ export default class railBolas extends Phaser.GameObjects.Image{
         const primeros = itemlist.slice(0, 3);
 
         primeros.forEach((item, i) => {
-            const bola = new BowlingBall(this.sceneRef, i * 40, -5, "Ball", item.colorFrame, 30, 2, 3, item.auraFrame, this.ballSkin, true);
+            const bola = new BowlingBall(this.sceneRef, i * 40, -5, "Ball", item.colorFrame, 30, 2, 3, item.frame, this.ballSkin, true);
 
             // Interactividad
             bola.setSize(32, 32);
@@ -51,6 +51,11 @@ export default class railBolas extends Phaser.GameObjects.Image{
             });
 
             this.contenedor.add(bola);
+
+            console.log("Aura de la bola:", bola.aura);
+            console.log("Sprite del aura:", bola.shine);
+            console.log("Visible:", bola.shine?.visible);
+            console.log("Alpha:", bola.shine?.alpha);
         });
     }
 }

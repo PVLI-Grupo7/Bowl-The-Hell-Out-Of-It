@@ -32,10 +32,13 @@ export default class BowlingBall extends Phaser.GameObjects.Container{
             this.shine.enableFilters();
             this.shine.filters.external.addMask(this.maskShape);
 
+            let timeofshine = 1000
+            if (inactive) timeofshine = 2000
+
             this.scene.tweens.add({
                 targets: this.maskShape,
                 y: { from: -50, to: 50 },
-                duration: 1000,
+                duration: timeofshine,
                 repeat: -1,
                 ease: 'Sine.easeInOut'
             });

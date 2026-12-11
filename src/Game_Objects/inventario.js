@@ -102,8 +102,21 @@ export default class Inventario{
         return this.ballSkinRotates;
     }
 
+    //Devuelve una lista con los objetos del inventario pero en un orden to random
     getRandomItems(){
         const itemsAleatorios = [...this.items];
+
+        for (let i = itemsAleatorios.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [itemsAleatorios[i], itemsAleatorios[j]] =[itemsAleatorios[j], itemsAleatorios[i]];
+        }
+
+        return itemsAleatorios;
+    }
+
+    //Devuelve una lista con los objetos del inventario de pines pero en un orden to random 
+    getRandomItemsPinVersion(){
+        const itemsAleatorios = [...this.invPines];
 
         for (let i = itemsAleatorios.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
@@ -132,18 +145,11 @@ export default class Inventario{
 
     loadRotation(){
         const read = localStorage.getItem('rotatesSkin');
-        if(read !== null) this.ballSkinRotates = read;
-        else{
-            this.ballSkinRotates = false;
-            this.saveRotation();
-        }
+        this.ballSkinRotates = read === "true";        
     }
 
     saveSelection(){
         localStorage.setItem('skinSelected', this.currentBallSkin);
     }
 
-    saveRotation(){
-        localStorage.setItem('rotatesSkin', this.ballSkinRotates);
-    }
 }
