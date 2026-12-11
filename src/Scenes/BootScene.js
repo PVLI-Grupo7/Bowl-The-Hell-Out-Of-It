@@ -13,6 +13,8 @@ export default class BootScene extends Phaser.Scene {
         this.load.image("Ball_Prototype","src/Game_Art/Ball_Prototype.png");
         this.load.image("Wall_Prototype","src/Game_Art/Wall_Prototype.png");
         this.load.image("pared", "src/Game_Art/Pared.png");
+        this.load.image("boton", "src/Game_Art/Boton.png");
+        this.load.image("monedaAzufre", "src/Game_Art/MonedaAzufre.png");
         this.load.image("Roca","src/Game_Art/Roca.png");
         this.load.spritesheet("Ball" , "src/Game_Art/Ball_Final/Bolas64x64px.png", {
             frameWidth:16,

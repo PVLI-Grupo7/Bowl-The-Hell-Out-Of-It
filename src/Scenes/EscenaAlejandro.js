@@ -4,6 +4,7 @@ import Inventario from "../Game_Objects/inventario.js";
 import bola from "../Game_Objects/BowlingBall.js";
 import Wall from "../Game_Objects/Wall.js";
 import railBolas from "../Game_Objects/railBolas.js"
+import Levels from "../Game_Objects/Levels.js";
 
 import {listaBolo, listaPin} from "../Game_Objects/catalogo.js";
 
@@ -79,7 +80,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
         //si le pasas el cursor por encima te dice como vender las bolas
         this.gustavo.setInteractive();
         this.gustavo.on("pointerover", () => {
-            this.info.setText("Lo de abajo es tu inventario de bolas.\nSólo puedes tener 6 al mismo tiempo,\nsi quieres cambiar alguna, véndemela");
+            this.info.setText("Lo de abajo es tu inventario de bolas.\nSólo puedes tener " + this.inventarioMax + " al mismo tiempo,\nsi quieres cambiar alguna, véndemela");
             this.globoText.setVisible(true);
             this.info.setVisible(true);
         });
@@ -113,7 +114,6 @@ export default class EscenaAlejandro extends Phaser.Scene {
             this.info.setVisible(false);
             this.globoText.setVisible(false);
         });
-        
 
         //Creacion de los items de restock, junto a sus fisicas y su informacion
         this.Restock1 = this.add.sprite(250, 190, "restock").setOrigin(0,0);
@@ -171,7 +171,14 @@ export default class EscenaAlejandro extends Phaser.Scene {
         //Pasiva Petra -- Si no es ella no hay reroll gratis
         this.rerollsGratis = this.gM.getPasiva("rerollGratis");
 
-        this.inventarioMax = 6 //(esto es temporal, ya que los personajes no están hechos)
+        const lvlData = Levels[this.registry.get("level")];
+        if (lvlData.fases) {
+            this.inventarioMax = 0;
+            for (let i = 0; i < lvlData.fases.length; i++) {
+                this.inventarioMax += lvlData.fases[i].lives;
+            }
+        }
+        else this.inventarioMax = lvlData.lives;
 
         //Creacion de la bola
         this.ball = new bola(this, 200, 300, "Ball", Phaser.Math.Between(0, 15), 50, 2, 100,0,this.inventario.returnBallSkin());
@@ -179,8 +186,8 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
         //Cajas de colisiones que encasan la tienda
         this.box = {};
-            this.box.wall1 = new Wall(this, 685, 260, "pared", 150, 5);
-            this.box.wall2 = new Wall(this, 685, 340, "pared", 150, 5);
+            this.box.wall1 = new Wall(this, 685, 260, "pared", 150, 5, 2);
+            this.box.wall2 = new Wall(this, 685, 340, "pared", 150, 5, 2);
             this.box.wallup = new Wall(this, 470, 180, "Wall_Prototype", 700, 5).setVisible(false);
             this.box.walldown = new Wall(this, 470, 420, "Wall_Prototype", 700, 5).setVisible(false);
             this.box.wallleft = new Wall(this, 165, 300, "Wall_Prototype", 5, 300).setVisible(false);
@@ -204,6 +211,12 @@ export default class EscenaAlejandro extends Phaser.Scene {
         });
         this.physics.add.overlap(this.ball, this.Restock2, () => {
             this.randomizaTienda();
+        });
+        
+        this.physics.add.existing(this.arrow);
+        this.arrow.body.setImmovable(true);
+        this.physics.add.collider(this.ball, this.arrow, ()=> {
+            this.scene.start("FinalScene");
         });
 
 
@@ -234,7 +247,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
 
         //item de bola
         this.physics.add.overlap(this.ball, this.itemTienda2, (ball, item) => {
-            if (this.inventario.items.length != this.inventarioMax){
+            if (this.inventario.items.length < this.inventarioMax){
                 if (this.inventario.checkMoney() >= item.datos.precio){
                     item.comprarItem();
                     item.setVisible(false);
@@ -257,17 +270,6 @@ export default class EscenaAlejandro extends Phaser.Scene {
         });
 
 
-        //Hack de gemas infinitas clash royale (funciona en 2017!)
-        this.teclaM = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.M);
-        this.teclaM.on("down", () => {this.activaCheats();});
-
-        this.physics.add.existing(this.arrow);
-        this.arrow.body.setImmovable(true);
-        this.physics.add.collider(this.ball, this.arrow, ()=> {
-            this.scene.start("FinalScene");
-        });
-
-
         //tecla para vender
         this.itemHover = null;
         this.teclaV = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.V);
@@ -287,11 +289,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
             this.scene.bringToTop("menuPausa");
             this.scene.pause();
         })
-
-
-        //Para resetear
-        this.input.keyboard.on("keydown-R", () => this.ball.reset());
-
+        
 
         //inventario
         this.mostrarInventario();
@@ -443,7 +441,7 @@ export default class EscenaAlejandro extends Phaser.Scene {
                 this.globoText.setVisible(false);
             });
         });
-        this.taminv.setText(indice + " / 6");
+        this.taminv.setText(indice + " / " + this.inventarioMax);
     }
 
     //método que vende el item en específico

@@ -99,13 +99,16 @@ export default class FinalScene extends Phaser.Scene {
             this.metaScore = this.fases[0].score;
             this.ballsLeft = this.fases[0].lives;
             this.pinsX = this.fases[0].pinsXPos;
+            const bosslucifer = this.add.sprite(110, 176, "lucifer");
+            bosslucifer.setScale(3);
+            bosslucifer.play("lucifer_idle");
         }
 
         //Para saber si ha pasado el nivel
         this.firstTime = true;
 
         const textoInicial = this.fases 
-            ? "Vida Jefe: " + this.metaScore 
+            ? "Vida " + this.lvlData.nombreJefe + ": " + this.metaScore 
             : "Puntos: 0 / " + this.metaScore;
 
         this.textObjetivo = this.add.text(70, 30, textoInicial, {
@@ -113,19 +116,15 @@ export default class FinalScene extends Phaser.Scene {
             color: "rgb(231, 231, 231)"
         });
 
-        /*
-        this.textEnemiesHealth = this.add.text(this.scale.width - 300, 10, "Vida enemigo 1: " + this.metaScore, {
-            font: "30px Arial",
-            color: "rgb(231, 231, 231)"});*/
-
         //imagen del suelo de la pista
         this.add.tileSprite(0, 300, this.length, 300, "suelo_pista").setOrigin(0,0).setDepth(-3);
         // pista, obstáculos, pin manager y logica bola (de escena adan, hasta la linea 151)
         this.createNewPista(this.length);
 
         //En el jefe, una pared detras de los bolos de la fase para que la bola no siga por los tramos siguientes
-        //Se añade a this.walls (despues de createNewPista, que vacia el array) para que choquen con ella bolos y bola
         if(this.fases){
+            this.anchoZona = 250;
+            this.zonaNegra = this.add.rectangle(this.pinsX + 150, 440, this.anchoZona, 250, 0x000000, 0.85).setOrigin(0, 0.5).setDepth(-2);
             this.faseWall = new Wall(this, this.posFaseWall(), 440, "pared", 30, 250, 2);
             this.walls.push(this.faseWall);
         }
@@ -180,13 +179,13 @@ export default class FinalScene extends Phaser.Scene {
         const reduccion = this.gM.getPasiva("reduccionPiedras");
 
         // globo de texto con la info del enemigo (oculto)
-        this.globoText = this.add.image(300, 300, "globoText");
-        this.globoText.setScale(0.45, 0.15);
+        this.globoText = this.add.image(300, 238, "globoText");
+        this.globoText.setScale(0.45, 0.12);
         this.globoText.setFlipY(true);
         this.globoText.setDepth(20);
         this.globoText.setVisible(false);
 
-        this.info = this.add.text(75, 275, "", {
+        this.info = this.add.text(75, 215, "", {
             font: "18px Arial",
             color: "#272525"
         }).setOrigin(0, 0).setDepth(21);
@@ -197,15 +196,20 @@ export default class FinalScene extends Phaser.Scene {
             for (let i = 0; i < this.lvlData.enemigos.length; i++) {
             const datos = this.lvlData.enemigos[i];
 
-            const inicioX = 110;
-            const posY = 176;
+            this.inicioX = 110;
+            this.posY = 176;
             const separacion = 75;
 
+            if(this.fases){
+                this.inicioX = 110;
+                this.posY = 1000;
+            }
+
             // el primer enemigo sale en inicioX y los siguientes hacia la derecha
-            const posX = inicioX + (i * separacion);
+            const posX = this.inicioX + (i * separacion);
             
         if (datos.tipo === "DiablilloPetreo") {
-            const diablillo = new DiablilloPetreo(this, posX, posY);
+            const diablillo = new DiablilloPetreo(this, posX, this.posY);
             this.mostrarInfoEnemigo(diablillo);
 
             if (datos.obstaculo) {
@@ -219,7 +223,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "CuboLava") {
-            const cubo = new CuboLava(this, posX, posY);
+            const cubo = new CuboLava(this, posX, this.posY);
             this.mostrarInfoEnemigo(cubo);
 
             if (datos.obstaculo) {
@@ -227,7 +231,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "DiabloMarchito") {
-            const marchito = new DiabloMarchito(this, posX, posY);
+            const marchito = new DiabloMarchito(this, posX, this.posY);
             this.mostrarInfoEnemigo(marchito);
 
             if (datos.obstaculo) {
@@ -235,7 +239,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "DiabloLaura") {
-            const laura = new DiabloLaura(this, posX, posY);
+            const laura = new DiabloLaura(this, posX, this.posY);
             this.mostrarInfoEnemigo(laura);
 
             if (datos.obstaculo) {
@@ -243,7 +247,7 @@ export default class FinalScene extends Phaser.Scene {
             }
         }
         else if (datos.tipo === "EspirituFuego") {
-            new EspirituFuego(this, posX, posY);
+            new EspirituFuego(this, posX, this.posY);
         }
     }
 }
@@ -276,7 +280,7 @@ export default class FinalScene extends Phaser.Scene {
         }
 
         
-        if(this.ball.body.left > this.length || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
+        if(this.ball.body.left > this.pinsX + 150 || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
             
             if (this.ball.hasAlreadyBeenThrown) {
                 this.endTurn();
@@ -505,7 +509,7 @@ export default class FinalScene extends Phaser.Scene {
         if (this.fases) 
         {
             // logica del boss final
-            this.textObjetivo.setText("Vida Lucifer: " + remaining);
+            this.textObjetivo.setText("Vida " + this.lvlData.nombreJefe + ": " + remaining);
             if (remaining === 0) this.textObjetivo.setColor("#4ade80");
 
             if (this.firstTime && remaining === 0) {
@@ -586,7 +590,7 @@ export default class FinalScene extends Phaser.Scene {
         }
 
         const esUltimoNivel = this.registry.get("level") >= this.level.length - 1;
-        const azufre = this.obtenerAzufre(esUltimoNivel);
+        const azufre = this.obtenerAzufre(esUltimoNivel, esUltimoNivel);
 
         this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre, esUltimoNivel);
         this.overlayPantalla("victoria");
@@ -663,17 +667,19 @@ export default class FinalScene extends Phaser.Scene {
     }
 
 
-    obtenerAzufre(guardar) 
+    obtenerAzufre(guardar, jefeDerrotado = false)
     {
         const stats = this.registry.get("statsPartida");
         if (!stats) return 0;
 
-        const total = Math.floor(stats.puntosTotales / 100) + stats.semiplenos + (stats.plenos * 3)  + (stats.nivelesCompletados * 10);
+        //Total de azufre
+        let total = Math.floor(stats.puntosTotales / 25) + stats.semiplenos + (stats.plenos * 2)  + (stats.nivelesCompletados * 4);
+        //Extra por ganar al jefe
+        if (jefeDerrotado) total += 20;
 
         if (guardar) 
         {
             if (this.inventario) this.inventario.modifySulfur(total);
-            localStorage.setItem("pinesAzufre", this.inventario ? this.inventario.checkSulfur() : total);
         }
 
         return total;
@@ -709,7 +715,7 @@ export default class FinalScene extends Phaser.Scene {
         // El marcador sigue acumulando, así que la meta se cuenta de lo que ya llevamos
         this.metaScore = this.getTotalScore() + fase.score;
 
-        this.textObjetivo.setText("Vida Jefe: " + fase.score);
+        this.textObjetivo.setText("Vida " + this.lvlData.nombreJefe + ": " + fase.score);
         this.textObjetivo.setColor("rgb(231, 231, 231)");
 
         // Recuperamos las bolas
@@ -723,20 +729,13 @@ export default class FinalScene extends Phaser.Scene {
         }
 
         //Movemos la bola hacia delante
-        this.ballStartX = this.pinsX;
+        this.faseWall.setX(this.posFaseWall());
+        this.faseWall.body.updateFromGameObject();
+        this.ballStartX = this.faseWall.x + 60;
         this.pinsX = fase.pinsXPos;
         //Movemos los pins a la siguiente posicion
         this.pManager.moveTo(this.pinsX);
-        //Si es la ultima fase quitamos la pared 
-        if(this.faseActual == this.fases.length - 1){
-            this.faseWall.setVisible(false);
-            this.faseWall.body.enable = false;
-        }
-        else{
-            //Movemos la pared hacia la nueva pos de los bolos
-            this.faseWall.setX(this.posFaseWall());
-            this.faseWall.body.updateFromGameObject();
-        }
+        this.zonaNegra.setX(this.pinsX + 150);
         //Volvemos a poner la cinematica
         this.introActive = true;
         this.cinematica(this.pinsX, this.ballStartX + this.camAdelanto);
@@ -747,7 +746,7 @@ export default class FinalScene extends Phaser.Scene {
 
     //Para saber la posicion de la pared entre fases
     posFaseWall(){
-        return Math.min(this.pinsX + 400, this.length - 15);
+        return Math.min(this.pinsX + 150 + this.anchoZona, this.length - 15);
     }
 
     cinematica(xDesde, xHasta){

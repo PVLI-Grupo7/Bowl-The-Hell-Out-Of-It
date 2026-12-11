@@ -1,6 +1,5 @@
-import NormalBall from '../Game_Objects/Auras/BolaNormal.js';
 import Inventario from '../Game_Objects/inventario.js';
-import Player from '../Game_Objects/Player.js';
+import Boton from '../Game_Objects/Boton.js';
 
 export default class MainMenu extends Phaser.Scene {
     constructor() {
@@ -8,131 +7,81 @@ export default class MainMenu extends Phaser.Scene {
     }
 
     create() {
-        // aqui va el titulo del juego
-        this.add.text(this.cameras.main.centerX, this.cameras.main.centerY - 170,
-            "Bowl The Hell Out Of It",{
-            fontFamily: "Arial",
-            align: "center",
-            fontSize: 46,
-            color: "rgb(231, 231, 231)"
-        }).setOrigin(0.5);
-
-        // inicializo el inventario en el registry para que asi se mantengan los datos y puntos de azufre 
+        // inicializo el inventario en el registry para que asi se mantengan los datos y puntos de azufre
         if (!this.registry.has("inventario")) {
             const inv = new Inventario();
-            const azufreGuardado = Number(localStorage.getItem("pinesAzufre")) || 0;
-            if (azufreGuardado > 0 && inv.modifySulfur) {
-                inv.modifySulfur(azufreGuardado);
-            }
-        this.registry.set("inventario", inv);
+            this.registry.set("inventario", inv);
         }
         const inventario = this.registry.get("inventario");
+        const gm = this.registry.get("gameManager");
 
-        this.add.text(20,20, "Pines de azufre: " + inventario.checkSulfur(),{
-                fontFamily: "Arial",
-                fontSize: 22,
-                color: "rgb(13, 87, 207)"
-        })
-        
-        // boton para ir a escena de batalla
+        this.crearFondo();
+        this.crearPista();
 
-        let botonJugar = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY - 40, "JUGAR", {
-            fontFamily: "Arial", 
-            color: "rgb(231, 231, 231)" ,
-            backgroundColor: "rgb(143, 4, 4)", 
-            padding: {x: 20, y: 10} // borde
-        }).setOrigin(0.5).setInteractive({useHandCursor: true});
+        //Titulo
+        const titulo = this.add.text(400, 75, "BOWL THE HELL OUT OF IT", {
+            fontFamily: "Arial",
+            fontSize: 46,
+            fontStyle: "bold",
+            color: "#ffb347",
+            stroke: "#2a0800",
+            strokeThickness: 8,
+            shadow: { offsetX: 0, offsetY: 5, color: "#000000", blur: 0, fill: true, stroke: true }
+        }).setOrigin(0.5);
 
-        botonJugar.on("pointerup", () => {
+        //Para que el titulo "respire"
+        this.tweens.add({
+            targets: titulo,
+            scale: 1.04,
+            duration: 1200,
+            yoyo: true,
+            repeat: -1,
+            ease: "Sine.easeInOut"
+        });
+
+        //Pines de azufre
+        this.add.image(32, 30, "monedaAzufre").setScale(2);
+        this.add.text(54, 30, "" + inventario.checkSulfur(), {
+            fontFamily: "Arial",
+            fontSize: 24,
+            fontStyle: "bold",
+            color: "#ffe066",
+            stroke: "#2a0800",
+            strokeThickness: 5
+        }).setOrigin(0, 0.5);
+
+        //Personaje seleccionado
+        const personaje = this.add.sprite(130, 340, gm.pj).setScale(4);
+        personaje.play(gm.pj + "_idle");
+
+        //Botones
+        this.crearBoton(170, "JUGAR", () => {
             inventario.resetInventoryGame();
-            // const gM = this.registry.get("gameManager");
-            // gM.startGame(this.registry);
-            // inventario.modifyMoney(gM.getPasiva("monedasIniciales"));
 
-            // this.registry.set("statsPartida", {
-            //     puntosTotales: 0,
-            //     plenos: 0,
-            //     semiplenos: 0,
-            //     nivelesCompletados: 0,
-            //     minibossDerrotados: 0,
-            //     azufreExtra: 0
-            // });
-
-            // this.registry.set("level", 0);
-            // this.scene.start("FinalScene");
-            
-            // if (gM) {
-            //     const desbloqueados = JSON.parse(localStorage.getItem("personajesDesbloqueados")) || ["petra"];
-            //     desbloqueados.forEach(id => gM.unlockPj(id));
-            //     const seleccionado = localStorage.getItem("personajeSeleccionado");
-            //     if (seleccionado && gM.isUnlocked(seleccionado)) {
-            //         gM.selectPj(seleccionado);
-            //     }}
-
-            // // si es Mammon suma 3 monedas iniciales y si no 0
-            // inventario.modifyMoney(gM.getPasiva("monedasIniciales"));
-            // gM.startGame(this.registry);
-
-            // this.registry.set("statsPartida", {
-            //     puntosTotales: 0,
-            //     plenos: 0,
-            //     semiplenos: 0,
-            //     nivelesCompletados: 0
-            // });
-
-            // this.registry.set("level", 0);
-            // this.scene.start("FinalScene");
-            let gm = this.registry.get("gameManager");
             //Si es mammon suma 3 y sino nada
             inventario.modifyMoney(gm.getPasiva("monedasIniciales"));
             inventario.addItem(gm.getBolaInicialID());
             inventario.addItem("Bnom");
             inventario.addItem("Bnom");
             this.registry.set("level", 0);
-            this.scene.start("FinalScene"); 
+            this.scene.start("FinalScene");
         });
 
-        // boton tienda de personajes
-        let botonTienda = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + 40, "TIENDA", {
-             fontFamily: "Arial", 
-            color: "rgb(231, 231, 231)" ,
-            backgroundColor: "rgb(143, 4, 4)", 
-            padding: {x: 20, y: 10} // borde
-        }).setOrigin(0.5).setInteractive({useHandCursor: true});
-
-        // le he metido un log porque la escena no esta creada todavia
-        botonTienda.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
+        this.crearBoton(235, "TIENDA", () => {
             this.scene.start("tiendaAzufre");
         });
 
-        // boton tienda de skins
-        let botonSkins = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + 120, "SKINS", {
-             fontFamily: "Arial", 
-            color: "rgb(231, 231, 231)" ,
-            backgroundColor: "rgb(143, 4, 4)", 
-            padding: {x: 20, y: 10} // borde
-        }).setOrigin(0.5).setInteractive({useHandCursor: true});
-
-        // le he metido un log porque la escena no esta creada todavia
-        botonSkins.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
+        this.crearBoton(300, "SKINS", () => {
             this.scene.start("tiendaSkins");
         });
 
-
         // boton ajustes (he usado el menu de pausa)
-        let botonAjustes = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + 200, "AJUSTES", {
-            fontFamily: "Arial", 
-            color: "rgb(231, 231, 231)" ,
-            backgroundColor: "rgb(143, 4, 4)", 
-            padding: {x: 20, y: 10} // borde
-        }).setOrigin(0.5).setInteractive({useHandCursor: true});
-
-        botonAjustes.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
+        this.crearBoton(365, "AJUSTES", () => {
             if (this.scene.isActive("menuPausa")) return;
             this.scene.launch("menuPausa", {previousScene: this.scene.key, soloConfig: true});
             this.scene.pause();
         });
-        
+
         let musica = this.sound.get("Musica");
         if(!musica){
             musica = this.sound.add("Musica", { loop: true, volume: 0.02 });
@@ -140,49 +89,94 @@ export default class MainMenu extends Phaser.Scene {
                 musica.play();
             }
         }
+    }
 
+    //Fuego de fondo (la parte del fondo del nivel sin el sofa, repetida y un poco mas grande)
+    crearFondo(){
+        const escala = 1.4;
+        const corte = 380;
+        const fin = 770;
+        const ancho = (fin - corte) * escala;
 
-        /*
+        for (let i = 0; i < 2; i++) {
+            this.add.image(i * ancho - corte * escala, 0, "fondoNivel")
+                .setOrigin(0, 0)
+                .setScale(escala)
+                .setCrop(corte, 0, fin - corte, 300);
+        }
 
-        let startButton = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY , "Start",{
-            fontFamily: "arcade",
-            align: "center",
-            fontSize: 20,
-        }).setOrigin(0.5).setInteractive();
+        //Oscurecemos un poco para que se lean los botones
+        this.add.rectangle(0, 0, 800, 420, 0x000000, 0.3).setOrigin(0, 0);
+    }
 
-        startButton.on('pointerdown', pointer =>{
-             this.scene.start("PlayScene");
+    //Pista de abajo con una bola que de vez en cuando tira los bolos
+    crearPista(){
+        this.add.tileSprite(0, 444, 800, 132, "suelo_pista").setOrigin(0, 0);
+        this.add.tileSprite(0, 420, 800, 24, "pared").setOrigin(0, 0).setTileScale(2);
+        this.add.tileSprite(0, 576, 800, 24, "pared").setOrigin(0, 0).setTileScale(2);
+
+        //Bolos en triangulo
+        this.bolos = [];
+        for (let fila = 0; fila < 4; fila++) {
+            for (let i = 0; i <= fila; i++) {
+                const x = 640 + fila * 30;
+                const y = 510 - fila * 13 + i * 26;
+                const bolo = this.add.image(x, y, "Pin_Sprite", 0).setScale(1.6);
+                bolo.inicioX = x;
+                bolo.inicioY = y;
+                this.bolos.push(bolo);
+            }
+        }
+
+        this.bola = this.add.image(-40, 510, "Ball", 0).setScale(2.5);
+
+        this.time.delayedCall(1500, () => this.tirarBola());
+        this.time.addEvent({ delay: 6000, loop: true, callback: () => this.tirarBola() });
+    }
+
+    tirarBola(){
+        this.bola.setFrame(Phaser.Math.Between(0, 15));
+        this.bola.setPosition(-40, Phaser.Math.Between(495, 525));
+        let derribados = false;
+
+        this.tweens.add({
+            targets: this.bola,
+            x: 880,
+            duration: 2200,
+            onUpdate: () => {
+                this.bola.angle += 12;
+                if (!derribados && this.bola.x >= 625) {
+                    derribados = true;
+                    this.derribarBolos();
+                }
+            }
         });
-        */
+    }
 
+    derribarBolos(){
+        this.bolos.forEach(bolo => {
+            this.tweens.add({
+                targets: bolo,
+                x: bolo.inicioX + Phaser.Math.Between(60, 180),
+                y: Phaser.Math.Clamp(bolo.inicioY + Phaser.Math.Between(-50, 50), 460, 560),
+                angle: Phaser.Math.Between(-200, 200),
+                alpha: 0,
+                duration: 600,
+                ease: "Cubic.easeOut"
+            });
+        });
 
-        /*let button_Trial_Scene1 = this.add.image(this.scale.width/4,this.scale.height/3,"Button_Scene_Adan");
-        this.add.text(this.scale.width/2,this.scale.height*2/3,
-            // "El botón a la izquierda es la version más avanzada, \n el del medio es la tienda y el de la derecha es una prueba para el enemigo \n (instancia un objeto al ser invocado, hay que darle a la w repetidas veces para que muera)",{
-            fontFamily: "Arial",
-            align: "center",
-            fontSize: 15,
-            color: "rgb(26, 194, 14)"
-        }).setOrigin(0.5);
-        button_Trial_Scene1.setInteractive();
-        button_Trial_Scene1.on("pointerup",()=>{this.scene.start("Trial_Scene_Adan");})
+        //Vuelven a su sitio
+        this.time.delayedCall(2000, () => {
+            this.bolos.forEach(bolo => {
+                bolo.setPosition(bolo.inicioX, bolo.inicioY).setAngle(0);
+                this.tweens.add({ targets: bolo, alpha: 1, duration: 400 });
+            });
+        });
+    }
 
-        let button_javier = this.add.image(this.scale.width - 200,this.scale.height/3,"escena").setScale(0.4,0.4);
-        button_javier.setInteractive();
-        button_javier.on("pointerup",()=>{this.scene.start("EscenaAlejandro");})
-
-         // boton tienda de personajes
-        let botonReset = this.add.text(this.cameras.main.centerX, this.cameras.main.centerY + 280, "ReiniciarSkins", {
-             fontFamily: "Arial", 
-            color: "rgb(231, 231, 231)" ,
-            backgroundColor: "rgb(143, 4, 4)", 
-            padding: {x: 20, y: 10} // borde
-        }).setOrigin(0.5).setInteractive({useHandCursor: true});
-
-        // le he metido un log porque la escena no esta creada todavia
-        botonReset.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
-            localStorage.removeItem('skinsOwned');
-            localStorage.removeItem('skinSelected');
-        });*/
+    //Boton de piedra (clase Boton) centrado en x
+    crearBoton(y, texto, accion){
+        return new Boton(this, 400, y, texto, accion);
     }
 }

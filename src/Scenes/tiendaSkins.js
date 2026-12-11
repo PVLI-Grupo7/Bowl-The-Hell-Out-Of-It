@@ -1,5 +1,6 @@
 import BowlingBall from '../Game_Objects/BowlingBall.js';
 import Inventario from '../Game_Objects/inventario.js';
+import Boton from '../Game_Objects/Boton.js';
 
 export default class tiendaSkins extends Phaser.Scene {
     constructor() {
@@ -43,24 +44,15 @@ export default class tiendaSkins extends Phaser.Scene {
         this.skinActualRuleta = 0;
 
         //texto con el dinero 
-        this.Dinero = this.add.text(150, this.scale.height/4 - 120, "Pines de azufre: " + this.inventario.checkSulfur(),{font: "bold 30px Arial", color: "#4646c0"});
-        this.Dinero.setOrigin(0.5,0.5);
+        this.add.image(40, this.scale.height/4 - 120, "monedaAzufre").setScale(2.5).setDepth(5);
+        this.Dinero = this.add.text(66, this.scale.height/4 - 120, "" + this.inventario.checkSulfur(),{font: "bold 30px Arial", color: "#ffe066", stroke: "#2a0800", strokeThickness: 5});
+        this.Dinero.setOrigin(0,0.5);
         this.Dinero.setDepth(5);
 
                 //boton para volver al menu principal
-        let volver = this.add.text(this.scale.width -100, this.scale.height/4 - 100, "VOLVER", 
-            {
-                font: "30px Arial",
-                color: "#ffffff",
-                backgroundColor: "#277a35",
-                padding: {x: 20, y: 10}
-        })
-        volver.setOrigin(0.5)
-        volver.setInteractive({useHandCursor: true});
-
-        volver.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
-            this.scene.start("MainMenu"); 
-        });
+        new Boton(this, this.scale.width - 100, this.scale.height/4 - 100, "VOLVER", () => {
+            this.scene.start("MainMenu");
+        }, 150);
 
         // Zona superior
         this.zonaDesbloqueo = this.add.container(0, 0);
@@ -91,7 +83,7 @@ export default class tiendaSkins extends Phaser.Scene {
         this.botonDesbloquear = this.add.text(
             centroX,
             this.scale.height / 2 - 45,
-            "DESBLOQUEAR SKIN\n10 PINES DE AZUFRE",
+            "DESBLOQUEAR SKIN\n10     ",
             {
                 font: "bold 22px Arial",
                 color: "#ffffff",
@@ -101,6 +93,8 @@ export default class tiendaSkins extends Phaser.Scene {
             }
         ).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
+        this.monedaPrecio = this.add.image(centroX + 12, this.scale.height / 2 - 45 + 13, "monedaAzufre").setScale(1.5);
+
         this.botonDesbloquear.on("pointerdown", () => {
             this.iniciarRuleta();
         });
@@ -108,7 +102,8 @@ export default class tiendaSkins extends Phaser.Scene {
         this.zonaDesbloqueo.add([
             this.marcoSkin,
             this.casillaSkin,
-            this.botonDesbloquear
+            this.botonDesbloquear,
+            this.monedaPrecio
         ]);
 
         // Zona inferior izquierda
@@ -259,15 +254,18 @@ export default class tiendaSkins extends Phaser.Scene {
 
         if (skinsDisponibles.length === 0) {
             this.botonDesbloquear.setText("COLECCIÓN COMPLETA");
+            this.monedaPrecio.setVisible(false);
             return;
         }
 
             // Comprobar y descontar el precio
              if (!this.inventario.gastarSulfur(10)) {
             this.botonDesbloquear.setText("¡NO TIENES SUFICIENTE AZUFRE!");
+            this.monedaPrecio.setVisible(false);
 
                 this.time.delayedCall(1500, () => {
-            this.botonDesbloquear.setText("DESBLOQUEAR SKIN\n10 PINES DE AZUFRE");
+            this.botonDesbloquear.setText("DESBLOQUEAR SKIN\n10     ");
+            this.monedaPrecio.setVisible(true);
             });
 
         return;
@@ -482,7 +480,7 @@ export default class tiendaSkins extends Phaser.Scene {
 
     actualizarDinero(){
     this.Dinero.setText(
-        "Pines de azufre: " + this.inventario.checkSulfur()
+        "" + this.inventario.checkSulfur()
     );
 }
 }

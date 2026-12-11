@@ -1,4 +1,5 @@
 import Inventario from '../Game_Objects/inventario.js';
+import Boton from '../Game_Objects/Boton.js';
 
 export default class tiendaAzufre extends Phaser.Scene {
 
@@ -20,8 +21,9 @@ export default class tiendaAzufre extends Phaser.Scene {
         this.inventario = this.registry.get("inventario");
 
         //texto con el dinero 
-        this.Dinero = this.add.text(this.scale.width/2, this.scale.height/4 - 10, "Pines de azufre: " + this.inventario.checkSulfur(),{font: "bold 30px Arial", color: "#4646c0"});
-        this.Dinero.setOrigin(0.5,0.5);
+        this.add.image(this.scale.width/2 - 30, this.scale.height/4 - 10, "monedaAzufre").setScale(2.5).setDepth(5);
+        this.Dinero = this.add.text(this.scale.width/2 - 4, this.scale.height/4 - 10, "" + this.inventario.checkSulfur(),{font: "bold 30px Arial", color: "#ffe066", stroke: "#2a0800", strokeThickness: 5});
+        this.Dinero.setOrigin(0,0.5);
         this.Dinero.setDepth(5);
 
         //imagen preview del personaje, se inicializa por default en el personaje inicial
@@ -38,6 +40,10 @@ export default class tiendaAzufre extends Phaser.Scene {
             , {font: "20px Arial", color: "#ffffff"});
         this.textoInfo.setDepth(5);
 
+        //Moneda que sale al lado del precio, y un texto invisible para medir donde acaba el precio
+        this.monedaInfo = this.add.image(0, 0, "monedaAzufre").setScale(1.5).setDepth(5).setVisible(false);
+        this.medidor = this.add.text(0, 0, "", {font: "20px Arial"}).setVisible(false);
+
         this.ancho = this.scale.width - this.scale.width/10;
         this.alto = this.scale.height - this.scale.height/10;
         this.contenedor = this.add.container(0, 0);
@@ -45,18 +51,8 @@ export default class tiendaAzufre extends Phaser.Scene {
         this.contenedor.setDepth(0);
 
         //boton para volver al menu principal
-        let volver = this.add.text(this.scale.width/2, this.scale.height - 80, "VOLVER", 
-            {
-                font: "30px Arial",
-                color: "#ffffff",
-                backgroundColor: "#277a35",
-                padding: {x: 20, y: 10}
-        })
-        volver.setOrigin(0.5)
-        volver.setInteractive({useHandCursor: true});
-
-        volver.on("pointerup", () => { // se ejecuta cuando el jugador sueltao el clic del raton
-            this.scene.start("MainMenu"); 
+        new Boton(this, this.scale.width/2, this.scale.height - 80, "VOLVER", () => {
+            this.scene.start("MainMenu");
         });
     }
 
@@ -95,9 +91,9 @@ export default class tiendaAzufre extends Phaser.Scene {
 
         const personajes = [
             { id: "petra", precio : 0 , imagen: petra, portrait: "petraGrande", textura: "petra", animacion: "petra_idle", texto: "PETRA\n\nx1 reroll gratis\npor tienda\n\nBola base: normal"},
-            { id: "goliath", precio : 50, imagen: goliath, portrait: "goliathGrande", textura: "goliath", animacion: "goliath_idle", texto: "GOLIATH: 50 pines\n\nTamaño de piedras\nreducido en un 50%,\n+30% de posibilidad\nde encontrar Pin Misil\ny Bola Pesada en\ntienda\n\nBola base: gulosa"},
-            { id: "mammon", precio : 75, imagen: mammon, portrait: "mammonGrande", textura: "mammon", animacion: "mammon_idle", texto: "MAMMON: 75 pines\n\nDinero extra inicial,\nposible descuento en\ntienda, +30% de\nposibilidad de encontrar\nPin Diamante en tienda\n\nBola base: codiciosa"},
-            { id: "azazel", precio : 100, imagen: azazel, portrait: "azazelGrande", textura: "azazel", animacion: "azazel_idle", texto: "AZAZEL: 100 pines\n\nPrimera bola de cada\nset inmune al magma,\n+30% de posibilidad de\nencontrar Bolas de Ira\ny lujuria en tienda\n\nBola base: irascible"}
+            { id: "goliath", precio : 50, imagen: goliath, portrait: "goliathGrande", textura: "goliath", animacion: "goliath_idle", texto: "GOLIATH: 50\n\nTamaño de piedras\nreducido en un 50%,\n+30% de posibilidad\nde encontrar Pin Misil\ny Bola Pesada en\ntienda\n\nBola base: gulosa"},
+            { id: "mammon", precio : 75, imagen: mammon, portrait: "mammonGrande", textura: "mammon", animacion: "mammon_idle", texto: "MAMMON: 75\n\nDinero extra inicial,\nposible descuento en\ntienda, +30% de\nposibilidad de encontrar\nPin Diamante en tienda\n\nBola base: codiciosa"},
+            { id: "azazel", precio : 100, imagen: azazel, portrait: "azazelGrande", textura: "azazel", animacion: "azazel_idle", texto: "AZAZEL: 100\n\nPrimera bola de cada\nset inmune al magma,\n+30% de posibilidad de\nencontrar Bolas de Ira\ny lujuria en tienda\n\nBola base: irascible"}
         ];
 
         personajes.forEach(p =>{
@@ -117,6 +113,7 @@ export default class tiendaAzufre extends Phaser.Scene {
                     this.preview.setTexture(p.textura);
                     this.preview.play(p.animacion);
                     this.textoInfo.setText(p.texto);
+                    this.colocarMonedaInfo(p);
                     this.muestraPortrait(p.portrait);
                 }
             });
@@ -131,9 +128,8 @@ export default class tiendaAzufre extends Phaser.Scene {
                     this.inventario.modifySulfur(-p.precio);
                     this.gM.unlockPj(p.id);
                     this.gM.selectPj(p.id);
-                    this.Dinero.setText("Pines de azufre: " + this.inventario.checkSulfur());
+                    this.Dinero.setText("" + this.inventario.checkSulfur());
 
-                    localStorage.setItem("pinesAzufre", this.inventario.checkSulfur());
                     const guardados = JSON.parse(localStorage.getItem("personajesDesbloqueados")) || ["petra"];
                     if (!guardados.includes(p.id)) guardados.push(p.id);
                     localStorage.setItem("personajesDesbloqueados", JSON.stringify(guardados));
@@ -174,14 +170,17 @@ export default class tiendaAzufre extends Phaser.Scene {
             }
         });
     }
-
-    // encuentraPersonaje(id, desbloqueados) {
-    //     for (let i = 0; i < desbloqueados.length; i++) {
-    //         if (desbloqueados[i] === id)
-    //             return true;
-    //     }
-    //     return false;
-    // }
+    
+    //Pone la moneda justo despues del precio (primera linea del texto), si el personaje cuesta algo
+    colocarMonedaInfo(p){
+        if (p.precio <= 0) {
+            this.monedaInfo.setVisible(false);
+            return;
+        }
+        this.medidor.setText(p.texto.split("\n")[0]);
+        this.monedaInfo.setPosition(this.textoInfo.x + this.medidor.width + 16, this.textoInfo.y + 12);
+        this.monedaInfo.setVisible(true);
+    }
 
     muestraPortrait(img){
         //esto para la animación del objeto, incluso si está en medio de una
