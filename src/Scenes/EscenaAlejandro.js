@@ -114,7 +114,6 @@ export default class EscenaAlejandro extends Phaser.Scene {
             this.info.setVisible(false);
             this.globoText.setVisible(false);
         });
-        
 
         //Creacion de los items de restock, junto a sus fisicas y su informacion
         this.Restock1 = this.add.sprite(250, 190, "restock").setOrigin(0,0);
@@ -206,6 +205,12 @@ export default class EscenaAlejandro extends Phaser.Scene {
         });
         this.physics.add.overlap(this.ball, this.Restock2, () => {
             this.randomizaTienda();
+        });
+        
+        this.physics.add.existing(this.arrow);
+        this.arrow.body.setImmovable(true);
+        this.physics.add.collider(this.ball, this.arrow, ()=> {
+            this.scene.start("FinalScene");
         });
 
 
