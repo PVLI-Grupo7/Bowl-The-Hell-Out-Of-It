@@ -276,7 +276,7 @@ export default class FinalScene extends Phaser.Scene {
         }
 
         
-        if(this.ball.body.left > this.length || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
+        if(this.ball.body.left > this.pinsX + 150 || (this.ball.hasAlreadyBeenThrown && (this.ball.body.velocity.x == 0 && this.ball.body.velocity.y == 0))) {
             
             if (this.ball.hasAlreadyBeenThrown) {
                 this.endTurn();
@@ -586,7 +586,7 @@ export default class FinalScene extends Phaser.Scene {
         }
 
         const esUltimoNivel = this.registry.get("level") >= this.level.length - 1;
-        const azufre = this.obtenerAzufre(esUltimoNivel);
+        const azufre = this.obtenerAzufre(esUltimoNivel, esUltimoNivel);
 
         this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre, esUltimoNivel);
         this.overlayPantalla("victoria");
@@ -663,17 +663,19 @@ export default class FinalScene extends Phaser.Scene {
     }
 
 
-    obtenerAzufre(guardar) 
+    obtenerAzufre(guardar, jefeDerrotado = false)
     {
         const stats = this.registry.get("statsPartida");
         if (!stats) return 0;
 
-        const total = Math.floor(stats.puntosTotales / 100) + stats.semiplenos + (stats.plenos * 3)  + (stats.nivelesCompletados * 10);
+        //Total de azufre
+        let total = Math.floor(stats.puntosTotales / 25) + stats.semiplenos + (stats.plenos * 2)  + (stats.nivelesCompletados * 4);
+        //Extra por ganar al jefe
+        if (jefeDerrotado) total += 20;
 
         if (guardar) 
         {
             if (this.inventario) this.inventario.modifySulfur(total);
-            localStorage.setItem("pinesAzufre", this.inventario ? this.inventario.checkSulfur() : total);
         }
 
         return total;

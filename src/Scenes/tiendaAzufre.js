@@ -133,7 +133,6 @@ export default class tiendaAzufre extends Phaser.Scene {
                     this.gM.selectPj(p.id);
                     this.Dinero.setText("Pines de azufre: " + this.inventario.checkSulfur());
 
-                    localStorage.setItem("pinesAzufre", this.inventario.checkSulfur());
                     const guardados = JSON.parse(localStorage.getItem("personajesDesbloqueados")) || ["petra"];
                     if (!guardados.includes(p.id)) guardados.push(p.id);
                     localStorage.setItem("personajesDesbloqueados", JSON.stringify(guardados));
@@ -174,15 +173,7 @@ export default class tiendaAzufre extends Phaser.Scene {
             }
         });
     }
-
-    // encuentraPersonaje(id, desbloqueados) {
-    //     for (let i = 0; i < desbloqueados.length; i++) {
-    //         if (desbloqueados[i] === id)
-    //             return true;
-    //     }
-    //     return false;
-    // }
-
+    
     muestraPortrait(img){
         //esto para la animación del objeto, incluso si está en medio de una
         this.tweens.killTweensOf(this.portrait);

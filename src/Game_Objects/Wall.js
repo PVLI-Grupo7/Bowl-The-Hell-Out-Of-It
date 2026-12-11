@@ -1,11 +1,9 @@
-export default class Wall extends Phaser.GameObjects.Image{
-    constructor(scene, x, y, texture, w, h){
-        super(scene, x, y, texture);
-        
-        this.setDisplaySize(w,h);
+export default class Wall extends Phaser.GameObjects.TileSprite{
+    constructor(scene, x, y, texture, w, h, escalaTile = 0){
+        super(scene, x, y, w, h, texture);
 
-        // if (escalaTile > 0) this.setTileScale(escalaTile);
-        // else this.setTileScale(w / this.frame.width, h / this.frame.height);
+        if (escalaTile > 0) this.setTileScale(escalaTile);
+        else this.setTileScale(w / this.frame.width, h / this.frame.height);
 
         this.scene.add.existing(this);
 

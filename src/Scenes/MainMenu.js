@@ -20,11 +20,7 @@ export default class MainMenu extends Phaser.Scene {
         // inicializo el inventario en el registry para que asi se mantengan los datos y puntos de azufre 
         if (!this.registry.has("inventario")) {
             const inv = new Inventario();
-            const azufreGuardado = Number(localStorage.getItem("pinesAzufre")) || 0;
-            if (azufreGuardado > 0 && inv.modifySulfur) {
-                inv.modifySulfur(azufreGuardado);
-            }
-        this.registry.set("inventario", inv);
+            this.registry.set("inventario", inv);
         }
         const inventario = this.registry.get("inventario");
 
