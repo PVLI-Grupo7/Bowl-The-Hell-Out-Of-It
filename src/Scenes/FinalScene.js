@@ -830,10 +830,13 @@ export default class FinalScene extends Phaser.Scene {
         if (probabilidad < 1 || probabilidad > 10) return;
 
         if(Math.random() < probabilidad / 10){
-            const indi = Phaser.Math.Between(0,lista.length-1);
-            lista.push(lista[indi]);
-            this.ballsLeft++;
-            return true;
+            if (lista.length != 0){
+                const indi = Phaser.Math.Between(0,lista.length-1);
+                lista.push(lista[indi]);
+                this.ballsLeft++;
+                return true;
+            }
+            else return false;
         }
         else return false;
     }
