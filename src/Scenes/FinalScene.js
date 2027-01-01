@@ -574,13 +574,15 @@ export default class FinalScene extends Phaser.Scene {
         }
     }
 
-    //Checkeamos la victoria
+    // Checkeamos la victoria
     levelPassed() 
     {
         const monedas = (this.lvlData.monedas || 3) + Math.max(0, this.ballsLeft) + (this.pManager.checkGoldReward());
+
         this.inventario.modifyMoney(monedas);
 
         const puntos = this.getTotalScore();
+
         const stats = this.registry.get("statsPartida");
 
         if (stats)
@@ -590,9 +592,22 @@ export default class FinalScene extends Phaser.Scene {
         }
 
         const esUltimoNivel = this.registry.get("level") >= this.level.length - 1;
-        const azufre = this.obtenerAzufre(esUltimoNivel, esUltimoNivel);
 
-        this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre, esUltimoNivel);
+        if (esUltimoNivel) 
+        {        // Si hemos ganado a Lucifer cerramos partida y vamos a EscenaFinalJuego
+
+            const azufre = this.finalizarPartidaYDarAzufre(true);
+            const puntosFinales = stats ? stats.puntosTotales : puntos;
+
+            this.irAEscenaFinal(true, puntosFinales, monedas, azufre);
+
+            return;
+        }
+
+        // si es un nivel normal, mostramos resumen y vamos tienda
+        const azufre = this.obtenerAzufre(false, false);
+
+        this.mostrarResumen("¡NIVEL SUPERADO!", "#4ade80", puntos, monedas, azufre);
         this.overlayPantalla("victoria");
     }
 
@@ -601,12 +616,37 @@ export default class FinalScene extends Phaser.Scene {
         const puntos = this.getTotalScore();
 
         const stats = this.registry.get("statsPartida");
-        if (stats) stats.puntosTotales += puntos;
+        if (stats)
+        {
+            stats.puntosTotales += puntos;
+        } 
 
-        const azufre = this.obtenerAzufre(true);
+        const azufre = this.finalizarPartidaYDarAzufre(false);
+        const puntosFinales = stats ? stats.puntosTotales : puntos;
 
-        this.mostrarResumen("¡HAS PERDIDO!", "#ff0000", puntos, 0, azufre, true);
-        this.overlayPantalla("derrota");
+        this.irAEscenaFinal(false, puntosFinales, 0, azufre);
+    }
+
+    // Limpia la bola, timers y fisica de FinalScene antes de cambiar a EscenaFinalJuego
+    irAEscenaFinal(victoria, puntos, monedas, azufre)
+    {
+        if (this.ball) 
+            {
+            this.ball.destroy();
+            this.ball = null;
+        }
+
+        this.time.removeAllEvents();
+        this.tweens.killAll();
+        this.physics.pause();
+
+        this.scene.start("EscenaFinalJuego", 
+            {
+            victoria: victoria,
+            puntos: puntos,
+            monedas: monedas,
+            azufre: azufre
+        });
     }
 
     overlayPantalla(textura){
@@ -628,12 +668,12 @@ export default class FinalScene extends Phaser.Scene {
         this.cameras.main.ignore(abajo);
     }
 
-    mostrarResumen(titulo, colorTitulo, puntos, monedas, azufre, finPartida) 
+    mostrarResumen(titulo, colorTitulo, puntos, monedas, azufre) 
     {
         const cx = this.scale.width / 3;
 
         this.add.rectangle(cx - 40, 170, 420, 240, 0x1a1a1a, 0.95)
-            .setStrokeStyle(3, 0xffffff) // rojo
+            .setStrokeStyle(3, 0xffffff)
             .setDepth(1001);
 
         this.add.text(cx - 40, 80, titulo, 
@@ -657,24 +697,20 @@ export default class FinalScene extends Phaser.Scene {
         }).setOrigin(0.5).setDepth(1002).setInteractive({ useHandCursor: true });
 
         btn.on("pointerup", () => {
-            if (finPartida) {
-                this.scene.start("MainMenu");
-            } else {
-                this.registry.set("level", this.registry.get("level") + 1);
-                this.scene.start("EscenaAlejandro");
-            }
+            this.registry.set("level", this.registry.get("level") + 1);
+            this.scene.start("EscenaAlejandro");
         });
     }
-
 
     obtenerAzufre(guardar, jefeDerrotado = false)
     {
         const stats = this.registry.get("statsPartida");
         if (!stats) return 0;
 
-        //Total de azufre
-        let total = Math.floor(stats.puntosTotales / 25) + stats.semiplenos + (stats.plenos * 2)  + (stats.nivelesCompletados * 4);
-        //Extra por ganar al jefe
+        // total de azufre
+        let total = Math.floor(stats.puntosTotales / 25) + stats.semiplenos + (stats.plenos * 2) + (stats.nivelesCompletados * 4);
+
+        // extra por ganar al jefe
         if (jefeDerrotado) total += 20;
 
         if (guardar) 
@@ -685,26 +721,9 @@ export default class FinalScene extends Phaser.Scene {
         return total;
     }
 
-
-
-
-    finalizarPartidaYDarAzufre() 
+    finalizarPartidaYDarAzufre(jefeDerrotado = false) 
     {
-        const stats = this.registry.get("statsPartida");
-        if (!stats) return 0;
-
-        const azufrePorPuntos = Math.floor(stats.puntosTotales / 100);
-        const azufrePorSemiplenos = stats.semiplenos * 1;
-        const azufrePorPlenos = stats.plenos * 3;
-        const azufrePorNiveles = stats.nivelesCompletados * 10;
-
-        const totalGanado = azufrePorPuntos + azufrePorSemiplenos + azufrePorPlenos + azufrePorNiveles;
-
-        // Guardamos el total acumulado en localStorage para que no se borre al cerrar el juego
-        const azufreActual = Number(localStorage.getItem("pinesAzufre")) || 0;
-        localStorage.setItem("pinesAzufre", azufreActual + totalGanado);
-
-        return totalGanado;
+        return this.obtenerAzufre(true, jefeDerrotado);
     }
 
     siguienteFase(){
